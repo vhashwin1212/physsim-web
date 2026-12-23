@@ -80,8 +80,8 @@
   function plotLayout(title, xt, yt, extra) {
     return Object.assign({
       title: { text: title, font: { size: 14 } },
-      xaxis: { title: xt, gridcolor: "#E2E8F0" },
-      yaxis: { title: yt, gridcolor: "#E2E8F0" },
+      xaxis: { title: xt, gridcolor: getComputedStyle(document.documentElement).getPropertyValue("--grid").trim(), zerolinecolor: getComputedStyle(document.documentElement).getPropertyValue("--border").trim() },
+      yaxis: { title: yt, gridcolor: getComputedStyle(document.documentElement).getPropertyValue("--grid").trim(), zerolinecolor: getComputedStyle(document.documentElement).getPropertyValue("--border").trim() },
       margin: { t: 40, r: 20, b: 50, l: 60 },
       legend: { orientation: "h", y: -0.2 },
       paper_bgcolor: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
@@ -98,8 +98,16 @@
     const v = L * omega;
     const len = 0.6 * L * Math.min(Math.abs(v) / 2, 1) * Math.sign(v || 1);
     const tipX = x + len * Math.cos(th), tipY = y + len * Math.sin(th);
+    const arcR = 0.3 * L;
+    const arcX = arcR * Math.sin(th), arcY = -arcR * Math.cos(th);
+    const sweep = th >= 0 ? 1 : 0;
+    const midX = arcR * Math.sin(th / 2) * 1.65;
+    const midY = -arcR * Math.cos(th / 2) * 1.65;
     svg.innerHTML = `
+      <line x1="0" y1="0" x2="0" y2="${-1.15 * L}" stroke="var(--border)" stroke-width="0.018" stroke-dasharray="0.06 0.05"/>
       <line x1="0" y1="0" x2="${x}" y2="${y}" stroke="var(--text)" stroke-width="0.03"/>
+      <path d="M 0 ${-arcR} A ${arcR} ${arcR} 0 0 ${sweep} ${arcX} ${arcY}" fill="none" stroke="#F87171" stroke-width="0.025"/>
+      <text x="${midX}" y="${midY}" font-size="0.15" fill="#F87171">${(th * 180 / Math.PI).toFixed(1)}°</text>
       <circle cx="0" cy="0" r="0.05" fill="var(--muted)"/>
       <circle cx="${x}" cy="${y}" r="0.1" fill="var(--primary)"/>
       <line x1="${x}" y1="${y}" x2="${tipX}" y2="${tipY}" stroke="var(--success)" stroke-width="0.04"/>
