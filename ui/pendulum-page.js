@@ -80,7 +80,7 @@
     Plotly.react("plot-energy", [
       { x: tArr, y: kin, type: "scatter", mode: "lines", line: { color: K.red }, name: "Kinetic" },
       { x: tArr, y: pot, type: "scatter", mode: "lines", line: { color: K.green }, name: "Potential" },
-      { x: tArr, y: Array.from(E), type: "scatter", mode: "lines", line: { color: "#0F172A", width: 2 }, name: "Total" },
+      { x: tArr, y: Array.from(E), type: "scatter", mode: "lines", line: { color: K.grey, width: 2 }, name: "Total" },
     ], C.plotLayout("Energy per kg against time", "Time t (s)", "Energy (J/kg)"), { responsive: true });
 
     Plotly.react("plot-phase",
