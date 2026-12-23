@@ -7,7 +7,7 @@
   const num = (id) => parseFloat($(id).value);
 
   // Plot colours follow the active PhysSim theme.
-  const COLORS = { blue: "#38BDF8", green: "#10B981", red: "#F87171", orange: "#F59E0B", grey: "#94A3B8" };
+  const COLORS = { blue: "#36C5FF", green: "#35E59A", red: "#FF4D6D", orange: "#FFB84D", grey: "#CBD5E1", purple: "#B69CFF" };
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -93,8 +93,8 @@
       yaxis: { title: yt, gridcolor: getComputedStyle(document.documentElement).getPropertyValue("--grid").trim(), zerolinecolor: getComputedStyle(document.documentElement).getPropertyValue("--border").trim() },
       margin: { t: 40, r: 20, b: 50, l: 60 },
       legend: { orientation: "h", y: -0.2 },
-      paper_bgcolor: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
-      plot_bgcolor: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
+      paper_bgcolor: document.documentElement.dataset.theme === "dark" ? "#111827" : "#FFFFFF",
+      plot_bgcolor: document.documentElement.dataset.theme === "dark" ? "#070C17" : "#FFFFFF",
       font: { color: getComputedStyle(document.documentElement).getPropertyValue("--text").trim(), family: "Inter, sans-serif" },
       height: 320,
     }, extra || {});
@@ -114,13 +114,13 @@
     const midY = -arcR * Math.cos(th / 2) * 1.65;
     svg.innerHTML = `
       <line x1="0" y1="0" x2="0" y2="${-1.15 * L}" stroke="var(--border)" stroke-width="0.018" stroke-dasharray="0.06 0.05"/>
-      <line x1="0" y1="0" x2="${x}" y2="${y}" stroke="var(--text)" stroke-width="0.03"/>
-      <path d="M 0 ${-arcR} A ${arcR} ${arcR} 0 0 ${sweep} ${arcX} ${arcY}" fill="none" stroke="#F87171" stroke-width="0.025"/>
-      <text x="${midX}" y="${midY}" font-size="0.15" fill="#F87171">${(th * 180 / Math.PI).toFixed(1)}°</text>
+      <line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#E6EDF3" stroke-width="0.045"/>
+      <path d="M 0 ${-arcR} A ${arcR} ${arcR} 0 0 ${sweep} ${arcX} ${arcY}" fill="none" stroke="#FF4D6D" stroke-width="0.035"/>
+      <text x="${midX}" y="${midY}" font-size="0.15" fill="#FF6B85">${(th * 180 / Math.PI).toFixed(1)}°</text>
       <circle cx="0" cy="0" r="0.05" fill="var(--muted)"/>
-      <circle cx="${x}" cy="${y}" r="0.1" fill="var(--primary)"/>
-      <line x1="${x}" y1="${y}" x2="${tipX}" y2="${tipY}" stroke="var(--success)" stroke-width="0.04"/>
-      <text x="-1.9" y="-1.7" font-size="0.18" fill="var(--text)">${label}</text>`;
+      <circle cx="${x}" cy="${y}" r="0.12" fill="#36C5FF" stroke="#B9EEFF" stroke-width="0.018"/>
+      <line x1="${x}" y1="${y}" x2="${tipX}" y2="${tipY}" stroke="#35E59A" stroke-width="0.055"/>
+      <text x="-1.9" y="-1.7" font-size="0.18" fill="#E6EDF3">${label}</text>`;
     svg.setAttribute("viewBox", `${-1.7 * L} ${-1.5 * L} ${3.4 * L} ${2 * L}`);
   }
 
