@@ -1,0 +1,6 @@
+{
+  "length": 1.0,
+  "gravity": 9.81,
+  "initialAngle": 0.1,
+  "mass": 1.0
+}
