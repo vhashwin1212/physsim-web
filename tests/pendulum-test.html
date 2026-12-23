@@ -1,14 +1,45 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pendulum Test</title>
-    <link rel="stylesheet" href="../style.css">
-</head>
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Pendulum physics tests</title></head>
 <body>
-    <h2>Pendulum Test Suite</h2>
-    <div id="test-results"></div>
-    <script src="../physics/pendulum.js"></script>
+<pre id="out"></pre>
+<script src="../physics/pendulum.js"></script>
+<script>
+  const P = window.Pendulum;
+  const lines = [];
+  const check = (name, ok, detail) =>
+    lines.push(`${ok ? "PASS" : "FAIL"}  ${name}  ${detail || ""}`);
+
+  // Undamped run: energy should stay flat (solver check).
+  {
+    const L = 1.0, g = P.G_EARTH, th0 = 20 * Math.PI / 180;
+    const { t, theta, omega } = P.simulatePendulum(L, g, th0, 0, 20);
+    const E = P.energyPerKg(L, g, theta, omega);
+    let emin = Infinity, emax = -Infinity;
+    for (const e of E) { emin = Math.min(emin, e); emax = Math.max(emax, e); }
+    const drift = 100 * (emax - emin) / E[0];
+    check("Undamped energy drift < 0.5 %", drift < 0.5, `drift=${drift.toFixed(4)} %`);
+
+    // Period against the analytic series.
+    const T = P.measurePeriod(t, theta);
+    const Ts = P.seriesPeriod(L, g, th0);
+    const err = 100 * Math.abs(T - Ts) / Ts;
+    check("Period vs series < 1 %", err < 1.0, `T=${T.toFixed(4)} s, series=${Ts.toFixed(4)} s, err=${err.toFixed(3)} %`);
+  }
+
+  // Damping energy balance: E lost = ∫ b v² dt.
+  {
+    const L = 1.0, g = P.G_EARTH, th0 = 45 * Math.PI / 180, b = 0.35;
+    const { t, theta, omega } = P.simulatePendulum(L, g, th0, b, 20);
+    const E = P.energyPerKg(L, g, theta, omega);
+    const v2 = Array.from(omega, w => (L * w) ** 2);
+    const diss = P.trapezoid(Array.from(v2, x => b * x), Array.from(t));
+    const lost = E[0] - E[E.length - 1];
+    const errPct = 100 * Math.abs(lost - diss) / E[0];
+    check("Damping work–energy balance < 1 %", errPct < 1.0, `err=${errPct.toFixed(4)} % of E₀`);
+  }
+
+  document.getElementById("out").textContent = lines.join("\n");
+</script>
 </body>
 </html>
