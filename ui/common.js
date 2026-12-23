@@ -41,16 +41,25 @@
         slider.value = numeric.value;
       });
     });
+
     const preset = $("preset");
     const presets = {
       small: { L:1, g:1, th:5, b:0, tend:20 },
       large: { L:1, g:1, th:80, b:0, tend:20 },
-      critical: { L:1, g:1, th:30, b:1, tend:10 },
       moon: { L:1, g:0.17, th:20, b:0, tend:30 },
       energy: { L:1, g:1, th:45, b:0.35, tend:20 }
     };
     if (preset) preset.addEventListener("change", () => {
-      const values = presets[preset.value];
+      let values = presets[preset.value];
+      if (preset.value === "critical" || preset.value === "overdamped") {
+        const L = num("L"), g = num("g") * 9.81;
+        const bCritical = 2 * Math.sqrt(g / L);
+        values = {
+          th: 30,
+          b: preset.value === "critical" ? bCritical : 1.5 * bCritical,
+          tend: 20
+        };
+      }
       if (!values) return;
       Object.entries(values).forEach(([id, value]) => {
         const field = $(id);
@@ -76,7 +85,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTheme);
   else initTheme();
 
-  // Standard Plotly layout used by every plot
+  // Standard Plotly layout used by every simulation page
   function plotLayout(title, xt, yt, extra) {
     return Object.assign({
       title: { text: title, font: { size: 14 } },
@@ -115,20 +124,17 @@
     svg.setAttribute("viewBox", `${-1.7 * L} ${-1.5 * L} ${3.4 * L} ${2 * L}`);
   }
 
-  // Summary card grid. items = [[label, value], ...]
   function renderCards(containerId, items) {
     $(containerId).innerHTML = items.map(([k, v]) =>
       `<div class="card-mini"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
   }
 
-  // Results table. headers = [..], rows = [[cell, cell, ...], ...]
   function renderTable(containerId, headers, rows) {
     const head = headers.map((h) => `<th>${h}</th>`).join("");
     const body = rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
     $(containerId).innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
-  // Re-run a function whenever any of the given input ids change
   function onInputs(ids, fn) {
     ids.forEach((id) => $(id).addEventListener("input", fn));
   }
