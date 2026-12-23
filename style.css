@@ -265,3 +265,5 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
 .card-mini:nth-child(4n+1){--metric-accent:#38BDF8}.card-mini:nth-child(4n+2){--metric-accent:#F59E0B}.card-mini:nth-child(4n+3){--metric-accent:#10B981}.card-mini:nth-child(4n){--metric-accent:#A78BFA}
 @media(max-width:850px){.experiment-layout{grid-template-columns:1fr}.initial-preview-panel{min-height:0}.initial-preview-panel .pend-svg{height:210px}}
 @media(max-width:680px){.control-top{grid-template-columns:minmax(0,1fr) 96px}.section-heading{gap:8px}.level-badge{font-size:.61rem;padding:4px 7px}.initial-preview-panel{padding:12px}}
+
+.section-heading h2::before{display:none!important}
