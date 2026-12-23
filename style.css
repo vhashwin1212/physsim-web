@@ -27,3 +27,6 @@ td:not(:first-child), th:not(:first-child) { text-align:right; font-variant-nume
 .good { color:#059669; font-weight:600; }
 .warn { color:#D97706; }
 .bad { color:#DC2626; font-weight:600; }
+.sim-link { text-decoration: none; color: inherit; display: block; }
+.sim-link .v { font-size: 1.15rem; }
+.sim-link:hover { border-color: var(--accent); }

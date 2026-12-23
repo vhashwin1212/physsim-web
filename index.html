@@ -1,13 +1,29 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhysSim Web</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhysSim: Physics Simulations</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>PhysSim Web Simulation</h1>
-    <script src="physics/pendulum.js"></script>
+  <header class="page-head">
+    <h1>PhysSim</h1>
+    <p class="sub">Interactive physics simulations. Change the inputs and the results update live.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Simulations</h2>
+      <div class="cards">
+        <a class="card-mini sim-link" href="pendulum.html">
+          <div class="k">Mechanics · Beginner</div>
+          <div class="v">Simple Pendulum</div>
+          <p class="hint">Large-angle swings, damping, energy exchange, and period dependence.</p>
+        </a>
+      </div>
+      <p class="hint">More simulations are coming: heat through a wall, projectile, collisions, waves, Fourier, nuclear physics, and van der Waals gas.</p>
+    </section>
+  </main>
 </body>
 </html>
