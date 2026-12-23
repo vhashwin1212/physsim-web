@@ -27,17 +27,27 @@
   <main>
     <section class="card">
       <h2>Experiment parameters</h2>
+      <label class="preset-label">Experiment preset
+        <select id="preset">
+          <option value="custom">Custom (use controls below)</option>
+          <option value="small">Small-angle limit (5°, no damping)</option>
+          <option value="large">Large-angle nonlinearity (80°, no damping)</option>
+          <option value="critical">Critical damping</option>
+          <option value="moon">Moon gravity</option>
+          <option value="energy">Energy loss vs damping</option>
+        </select>
+      </label>
       <div class="grid">
         <label>Length L (m)
-          <input type="number" id="L" value="1.0" min="0.1" max="5" step="0.05"></label>
+          <div class="paired-input"><input type="range" id="L-range" data-target="L" min="0.1" max="5" step="0.05" value="1.0" aria-label="L slider"><input type="number" id="L" value="1.0" min="0.1" max="5" step="0.05" aria-label="L value"></div></label>
         <label>Gravity (× Earth g)
-          <input type="number" id="g" value="1.0" min="0.1" max="3" step="0.01"></label>
+          <div class="paired-input"><input type="range" id="g-range" data-target="g" min="0.1" max="3" step="0.01" value="1.0" aria-label="g slider"><input type="number" id="g" value="1.0" min="0.1" max="3" step="0.01" aria-label="g value"></div></label>
         <label>Starting angle θ₀ (°)
-          <input type="number" id="th" value="20" min="1" max="90" step="1"></label>
+          <div class="paired-input"><input type="range" id="th-range" data-target="th" min="1" max="90" step="1" value="20" aria-label="th slider"><input type="number" id="th" value="20" min="1" max="90" step="1" aria-label="th value"></div></label>
         <label>Damping b (1/s)
-          <input type="number" id="b" value="0" min="0" max="1" step="0.01"></label>
+          <div class="paired-input"><input type="range" id="b-range" data-target="b" min="0" max="1" step="0.01" value="0" aria-label="b slider"><input type="number" id="b" value="0" min="0" max="1" step="0.01" aria-label="b value"></div></label>
         <label>Time to simulate (s)
-          <input type="number" id="tend" value="20" min="5" max="60" step="1"></label>
+          <div class="paired-input"><input type="range" id="tend-range" data-target="tend" min="5" max="60" step="1" value="20" aria-label="tend slider"><input type="number" id="tend" value="20" min="5" max="60" step="1" aria-label="tend value"></div></label>
       </div>
       <p class="hint">Use at least two periods so the period can be measured.</p>
     </section>
