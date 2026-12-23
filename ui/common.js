@@ -29,10 +29,45 @@
       });
     }
   }
+  function initSliders() {
+    document.querySelectorAll('input[type="range"][data-target]').forEach((slider) => {
+      const numeric = $(slider.dataset.target);
+      if (!numeric) return;
+      slider.addEventListener("input", () => {
+        numeric.value = slider.value;
+        numeric.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      numeric.addEventListener("input", () => {
+        slider.value = numeric.value;
+      });
+    });
+    const preset = $("preset");
+    const presets = {
+      small: { L:1, g:1, th:5, b:0, tend:20 },
+      large: { L:1, g:1, th:80, b:0, tend:20 },
+      critical: { L:1, g:1, th:30, b:1, tend:10 },
+      moon: { L:1, g:0.17, th:20, b:0, tend:30 },
+      energy: { L:1, g:1, th:45, b:0.35, tend:20 }
+    };
+    if (preset) preset.addEventListener("change", () => {
+      const values = presets[preset.value];
+      if (!values) return;
+      Object.entries(values).forEach(([id, value]) => {
+        const field = $(id);
+        const slider = $(id + "-range");
+        if (field) {
+          field.value = value;
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        if (slider) slider.value = value;
+      });
+    });
+  }
   function initTheme() {
     let theme = "dark";
     try { theme = localStorage.getItem("physsim-theme") || "dark"; } catch (_) {}
     applyTheme(theme);
+    initSliders();
     const button = $("theme-toggle");
     if (button) button.addEventListener("click", () => {
       applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
@@ -64,11 +99,11 @@
     const len = 0.6 * L * Math.min(Math.abs(v) / 2, 1) * Math.sign(v || 1);
     const tipX = x + len * Math.cos(th), tipY = y + len * Math.sin(th);
     svg.innerHTML = `
-      <line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#334155" stroke-width="0.03"/>
-      <circle cx="0" cy="0" r="0.05" fill="#334155"/>
-      <circle cx="${x}" cy="${y}" r="0.1" fill="#2563EB"/>
-      <line x1="${x}" y1="${y}" x2="${tipX}" y2="${tipY}" stroke="#16A34A" stroke-width="0.04"/>
-      <text x="-1.9" y="-1.7" font-size="0.18" fill="#334155">${label}</text>`;
+      <line x1="0" y1="0" x2="${x}" y2="${y}" stroke="var(--text)" stroke-width="0.03"/>
+      <circle cx="0" cy="0" r="0.05" fill="var(--muted)"/>
+      <circle cx="${x}" cy="${y}" r="0.1" fill="var(--primary)"/>
+      <line x1="${x}" y1="${y}" x2="${tipX}" y2="${tipY}" stroke="var(--success)" stroke-width="0.04"/>
+      <text x="-1.9" y="-1.7" font-size="0.18" fill="var(--text)">${label}</text>`;
     svg.setAttribute("viewBox", `${-1.7 * L} ${-1.5 * L} ${3.4 * L} ${2 * L}`);
   }
 
