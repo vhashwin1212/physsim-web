@@ -124,6 +124,34 @@
   }
 
   C.onInputs(["L", "g", "th", "b", "tend"], run);
+
+  // Match the original PhysSim analysis workspace: five named tabs.
+  const tabGroups = {
+    "tab-moments": ["moments-section"],
+    "tab-energy": ["time-analysis"],
+    "tab-period": ["period-analysis"],
+    "tab-checks": ["checks-section"],
+    "tab-equations": ["equations"],
+  };
+  Object.entries(tabGroups).forEach(([panelId, ids]) => {
+    const panel = document.getElementById(panelId);
+    ids.forEach((id) => { const node = document.getElementById(id); if (node && panel) panel.appendChild(node); });
+  });
+  document.querySelectorAll(".analysis-tab").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll(".analysis-tab").forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".analysis-panel").forEach((panel) => {
+      const active = panel.id === tab.dataset.panel;
+      panel.classList.toggle("active", active);
+      panel.hidden = !active;
+      if (active && window.Plotly) panel.querySelectorAll(".plot").forEach((plot) => {
+        if (plot.data) Plotly.Plots.resize(plot);
+      });
+    });
+  }));
   document.querySelectorAll("details").forEach((section) => section.addEventListener("toggle", () => {
     if (section.open && window.Plotly) section.querySelectorAll(".plot").forEach((plot) => { if (plot.data) Plotly.Plots.resize(plot); });
   }));
