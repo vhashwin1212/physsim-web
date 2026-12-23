@@ -6,8 +6,40 @@
   const $ = (id) => document.getElementById(id);
   const num = (id) => parseFloat($(id).value);
 
-  // Plot colours, matching the Python palette
-  const COLORS = { blue: "#2563EB", green: "#16A34A", red: "#DC2626", orange: "#EA580C", grey: "#64748B" };
+  // Plot colours follow the active PhysSim theme.
+  const COLORS = { blue: "#38BDF8", green: "#10B981", red: "#F87171", orange: "#F59E0B", grey: "#94A3B8" };
+
+  function applyTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const button = $("theme-toggle");
+    if (button) {
+      button.innerHTML = theme === "dark" ? "☀️ <span>Light mode</span>" : "🌙 <span>Dark mode</span>";
+      button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+    }
+    try { localStorage.setItem("physsim-theme", theme); } catch (_) {}
+    if (window.Plotly) {
+      document.querySelectorAll(".plot").forEach((el) => {
+        if (el.data) Plotly.relayout(el, {
+          "paper_bgcolor": getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
+          "plot_bgcolor": getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
+          "font.color": getComputedStyle(document.documentElement).getPropertyValue("--text").trim(),
+          "xaxis.gridcolor": getComputedStyle(document.documentElement).getPropertyValue("--grid").trim(),
+          "yaxis.gridcolor": getComputedStyle(document.documentElement).getPropertyValue("--grid").trim()
+        });
+      });
+    }
+  }
+  function initTheme() {
+    let theme = "dark";
+    try { theme = localStorage.getItem("physsim-theme") || "dark"; } catch (_) {}
+    applyTheme(theme);
+    const button = $("theme-toggle");
+    if (button) button.addEventListener("click", () => {
+      applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTheme);
+  else initTheme();
 
   // Standard Plotly layout used by every plot
   function plotLayout(title, xt, yt, extra) {
@@ -17,6 +49,9 @@
       yaxis: { title: yt, gridcolor: "#E2E8F0" },
       margin: { t: 40, r: 20, b: 50, l: 60 },
       legend: { orientation: "h", y: -0.2 },
+      paper_bgcolor: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
+      plot_bgcolor: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
+      font: { color: getComputedStyle(document.documentElement).getPropertyValue("--text").trim(), family: "Inter, sans-serif" },
       height: 320,
     }, extra || {});
   }
