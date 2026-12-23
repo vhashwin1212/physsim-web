@@ -3,37 +3,110 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PhysSim: Physics Simulations</title>
+  <meta name="theme-color" content="#0B1120">
+  <title>PhysSim — Physics Simulations Lab</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="page-head">
     <div class="header-row">
-      <div>
+      <div class="home-intro">
         <div class="brand-line">
-          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M6 18C9 10 12 10 15 18C18 26 21 26 24 18C26 12.5 28.5 12.5 30 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="18" r="2.2" fill="#F59E0B"/></svg></span>
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" fill="none"><path d="M6 18C9 10 12 10 15 18C18 26 21 26 24 18C26 12.5 28.5 12.5 30 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="18" r="2.2" fill="#F59E0B"/></svg>
+          </span>
           <h1 class="brand-name">PhysSim</h1>
         </div>
-        <p class="sub">Interactive physics simulations for mechanics, waves, signals, thermodynamics and more. Adjust parameters, inspect plots, and verify the equations.</p>
+        <p class="sub">Physics, made interactive. Explore a system, change its parameters, follow the plots, and check the mathematics behind the motion.</p>
       </div>
-      <div class="theme-control"><span class="theme-label">APPEARANCE</span><button class="theme-toggle" id="theme-toggle" type="button">☀️ <span>Light mode</span></button></div>
+      <div class="theme-control">
+        <span class="theme-label">APPEARANCE</span>
+        <button class="theme-toggle" id="theme-toggle" type="button">☀️ <span>Light mode</span></button>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="card">
-      <h2>Simulation catalogue</h2>
-      <p class="section-note">Choose a simulation to open its interactive workbench.</p>
-      <div class="cards">
-        <a class="card-mini sim-link" href="pendulum.html">
+    <section class="home-hero" aria-label="Featured simulation">
+      <article class="hero-card">
+        <div class="eyebrow">Featured workbench · Mechanics</div>
+        <div class="page-meta">
+          <span class="badge">Flagship experiment</span>
+          <span class="badge warm">Beginner</span>
+          <span class="badge">Numerical simulation</span>
+        </div>
+        <h2>Simple Pendulum &amp; Damped Oscillations</h2>
+        <p>Go beyond the small-angle approximation. Explore nonlinear swings, viscous damping, energy exchange, and how the period changes with amplitude.</p>
+        <div class="hero-meta">RK4 integration · Live plots · Energy checks · Four-moment snapshots</div>
+        <a class="primary-link" href="pendulum.html">Open pendulum workbench <span aria-hidden="true">→</span></a>
+        <svg class="hero-visual tall" viewBox="0 0 600 150" role="img" aria-label="Pendulum diagram with equilibrium line and oscillation path">
+          <defs><linearGradient id="swing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8" stop-opacity=".06"/><stop offset="1" stop-color="#38BDF8" stop-opacity=".2"/></linearGradient></defs>
+          <path d="M300 18 A105 105 0 0 0 220 113" fill="none" stroke="var(--primary)" stroke-width="2" stroke-dasharray="5 6" opacity=".65"/>
+          <path d="M300 18 A105 105 0 0 1 380 113" fill="none" stroke="var(--primary)" stroke-width="2" stroke-dasharray="5 6" opacity=".65"/>
+          <line x1="300" y1="14" x2="300" y2="130" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 5"/>
+          <line x1="300" y1="18" x2="222" y2="108" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="300" cy="18" r="5" fill="var(--muted)"/>
+          <circle cx="222" cy="108" r="12" fill="#38BDF8" stroke="var(--text)" stroke-width="1.5"/>
+          <path d="M300 57 A39 39 0 0 0 274 47" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+          <text x="263" y="72" fill="#F59E0B" font-size="13" font-family="Inter, sans-serif">θ₀</text>
+          <text x="316" y="126" fill="var(--muted)" font-size="11" font-family="Inter, sans-serif">Equilibrium</text>
+          <path d="M232 108 Q248 93 263 78" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M263 78 l-2 9 -7 -5" fill="none" stroke="#10B981" stroke-width="2"/>
+          <text x="35" y="42" fill="var(--muted)" font-size="11" font-family="Inter, sans-serif">NONLINEAR MOTION</text>
+          <path d="M35 54 H145" stroke="var(--border)" stroke-width="1"/>
+          <text x="455" y="42" fill="var(--muted)" font-size="11" font-family="Inter, sans-serif">ENERGY</text>
+          <path d="M455 54 H565" stroke="var(--border)" stroke-width="1"/>
+          <path d="M455 104 C470 70 485 70 500 104 S530 138 545 104" fill="none" stroke="#38BDF8" stroke-width="2.2"/>
+        </svg>
+      </article>
+
+      <aside class="hero-card secondary">
+        <div class="eyebrow">Inside the simulation</div>
+        <h2>From parameters to physics</h2>
+        <p>Change the physical setup and see how the system responds. Every result is paired with a plot, a numerical summary, or an independent check.</p>
+        <div class="cards">
+          <div class="card-mini"><div class="k">Controls</div><div class="v">05</div></div>
+          <div class="card-mini"><div class="k">Analysis plots</div><div class="v">04</div></div>
+          <div class="card-mini"><div class="k">Solver</div><div class="v">RK4</div></div>
+          <div class="card-mini"><div class="k">Themes</div><div class="v">Dark / Light</div></div>
+        </div>
+        <svg class="hero-visual" viewBox="0 0 360 104" role="img" aria-label="Oscillating angle plotted over time">
+          <g stroke="var(--border)" stroke-width="1"><path d="M18 20 H342 M18 52 H342 M18 84 H342"/><path d="M18 12 V90 M99 12 V90 M180 12 V90 M261 12 V90 M342 12 V90"/></g>
+          <path d="M18 52 C31 10 48 10 61 52 S91 94 104 52 S134 10 147 52 S177 94 190 52 S220 10 233 52 S263 94 276 52 S306 10 319 52 S337 79 342 68" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="18" cy="52" r="3.5" fill="var(--warm)"/>
+        </svg>
+      </aside>
+    </section>
+
+    <section aria-labelledby="catalog-title">
+      <div class="catalog-head">
+        <div>
+          <h2 id="catalog-title">Simulation Catalog</h2>
+          <p>Choose an experiment to open its interactive workbench.</p>
+        </div>
+        <span class="badge">01 available simulation</span>
+      </div>
+      <div class="catalog-grid">
+        <a class="catalog-card" href="pendulum.html">
+          <svg class="card-art" viewBox="0 0 320 82" role="img" aria-label="Simple pendulum illustration">
+            <path d="M160 9 V70" stroke="var(--dim)" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <path d="M160 10 L113 62" stroke="var(--text)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M160 10 A70 70 0 0 0 113 62" fill="none" stroke="var(--primary)" stroke-width="1.6" stroke-dasharray="4 4"/>
+            <circle cx="160" cy="10" r="3.5" fill="var(--muted)"/><circle cx="113" cy="62" r="7.5" fill="var(--primary)" stroke="var(--text)" stroke-width="1"/>
+            <path d="M117 62 L130 48" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+            <path d="M130 48 l-2 7 -5 -4" fill="none" stroke="#10B981" stroke-width="1.7"/>
+            <path d="M205 42 C216 14 228 14 239 42 S261 70 272 42 S294 14 305 42" fill="none" stroke="var(--primary)" stroke-width="2"/>
+          </svg>
           <div class="page-meta"><span class="badge">Mechanics</span><span class="badge warm">Beginner</span></div>
-          <div class="v">Simple Pendulum</div>
-          <p class="hint">Large-angle swings, damping, energy exchange, and period dependence.</p>
+          <div class="card-title">Simple Pendulum</div>
+          <p class="card-desc">Large-angle oscillations, damping, energy exchange, and period dependence.</p>
+          <div class="card-foot"><span>Open workbench →</span><span>RK4 · 4 plots</span></div>
         </a>
       </div>
-      <p class="hint">More simulations are coming: heat through a wall, projectile, collisions, waves, Fourier, nuclear physics, and van der Waals gas.</p>
     </section>
   </main>
+
+  <footer class="site-footer">PhysSim · Interactive Physics Simulations Lab</footer>
   <script src="ui/common.js"></script>
 </body>
 </html>
