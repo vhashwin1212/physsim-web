@@ -54,6 +54,21 @@
       <div class="cards" id="summary"></div>
     </section>
 
+    <section class="analysis-workspace card" id="analysis">
+      <div class="analysis-title"><span class="section-kicker">ANALYSIS WORKBENCH</span><h2>Explore the results</h2><p class="section-brief">The same five analysis tabs as the original PhysSim layout.</p></div>
+      <div class="analysis-tabs" role="tablist" aria-label="Pendulum analysis">
+        <button class="analysis-tab active" role="tab" aria-selected="true" data-panel="tab-moments">🔴 Four-Moment Snapshots</button>
+        <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-energy">🟠 Angle &amp; Energy</button>
+        <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-period">🟣 Period vs Amplitude</button>
+        <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-checks">🔵 Conservation Checks</button>
+        <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-equations">⚪ Derivations &amp; Equations</button>
+      </div>
+      <div class="analysis-panel active" id="tab-moments" role="tabpanel"></div>
+      <div class="analysis-panel" id="tab-energy" role="tabpanel" hidden></div>
+      <div class="analysis-panel" id="tab-period" role="tabpanel" hidden></div>
+      <div class="analysis-panel" id="tab-checks" role="tabpanel" hidden></div>
+      <div class="analysis-panel" id="tab-equations" role="tabpanel" hidden></div>
+    </section>
     <section class="card" id="moments-section">
       <details class="section-accordion" open>
         <summary class="section-heading core-heading"><div><span class="section-kicker">CORE</span><h2>Four moments of one cycle</h2><p class="section-brief">Compare the pendulum's position and tangential velocity at four points in its motion.</p></div><span class="level-badge core-badge">Core</span></summary>
