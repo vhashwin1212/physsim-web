@@ -40,6 +40,8 @@
       $("status").innerHTML += `<p class="warn">Starting angle above 15°: the small-angle formula is less accurate.</p>`;
     }
 
+    const drift = 100 * (Math.max(...E) - Math.min(...E)) / E[0];
+
     C.renderCards("summary", [
       ["Measured period T (s)", Tm === null ? "—" : Tm.toFixed(3)],
       ["Small-angle period T₀ (s)", T0.toFixed(3)],
@@ -48,6 +50,7 @@
       ["Damping ratio ζ = b / b꜀", zeta.toFixed(3)],
       ["Amplitude half-life (s)", isFinite(halfLife) ? halfLife.toFixed(2) : "no decay"],
       ["Energy change over run (%)", (100 * (E[E.length - 1] - E[0]) / E[0]).toFixed(3)],
+      ["Energy drift, undamped (%)", b === 0 ? drift.toFixed(4) : "not used"],
     ]);
 
     // Four equally spaced reference times. For non-oscillatory regimes these
@@ -70,6 +73,13 @@
       idx.map((i, k) => [labels[k], t[i].toFixed(3), (theta[i] * 180 / Math.PI).toFixed(2), (L * omega[i]).toFixed(3)]));
 
     C.drawPendulum("pendulum-initial", L, th0, 0, `θ₀ = ${th0Deg.toFixed(1)}°`);
+    C.renderTable("initial-parameters", ["Input parameter", "Value"], [
+      ["String length L", `${L.toFixed(2)} m`],
+      ["Release angle θ₀", `${th0Deg.toFixed(1)}°`],
+      ["Gravity", `${(g / P.G_EARTH).toFixed(2)} × gEarth (${g.toFixed(2)} m/s²)`],
+      ["Damping b", `${b.toFixed(2)} 1/s`],
+      ["Duration", `${tEnd.toFixed(1)} s`],
+    ]);
 
     const tArr = Array.from(t);
     const tDeg = Array.from(theta, (x) => x * 180 / Math.PI);
@@ -96,7 +106,6 @@
       { x: [th0Deg], y: [Ts], type: "scatter", mode: "markers", marker: { color: K.red, size: 10 }, name: "Current angle" },
     ], C.plotLayout("Period against starting angle (undamped approximation)", "Starting angle θ₀ (°)", "Period T (s)"), { responsive: true });
 
-    const drift = 100 * (Math.max(...E) - Math.min(...E)) / E[0];
     const errPeriod = Tm === null ? null : 100 * Math.abs(Tm - Ts) / Ts;
     const rows = [];
     rows.push(["Energy drift, undamped (%)",
@@ -115,5 +124,8 @@
   }
 
   C.onInputs(["L", "g", "th", "b", "tend"], run);
+  document.querySelectorAll("details").forEach((section) => section.addEventListener("toggle", () => {
+    if (section.open && window.Plotly) section.querySelectorAll(".plot").forEach((plot) => { if (plot.data) Plotly.Plots.resize(plot); });
+  }));
   run();
 })();
