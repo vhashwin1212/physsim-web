@@ -42,7 +42,8 @@
           <option value="custom">Custom (use controls below)</option>
           <option value="small">Small-angle limit (5°, no damping)</option>
           <option value="large">Large-angle nonlinearity (80°, no damping)</option>
-          <option value="critical">Critical damping</option>
+          <option value="critical">Critical damping (ζ = 1)</option>
+          <option value="overdamped">Overdamped (ζ = 1.5)</option>
           <option value="moon">Moon gravity</option>
           <option value="energy">Energy loss vs damping</option>
         </select>
@@ -55,11 +56,13 @@
         <label>Starting angle θ₀ (°)
           <div class="paired-input"><input type="range" id="th-range" data-target="th" min="1" max="90" step="1" value="20" aria-label="th slider"><input type="number" id="th" value="20" min="1" max="90" step="1" aria-label="th value"></div></label>
         <label>Damping b (1/s)
-          <div class="paired-input"><input type="range" id="b-range" data-target="b" min="0" max="1" step="0.01" value="0" aria-label="b slider"><input type="number" id="b" value="0" min="0" max="1" step="0.01" aria-label="b value"></div></label>
+          <div class="paired-input"><input type="range" id="b-range" data-target="b" min="0" max="70" step="0.01" value="0" aria-label="b slider"><input type="number" id="b" value="0" min="0" max="70" step="0.01" aria-label="b value"></div>
+          <span class="hint">Critical damping: b꜀ = 2√(g/L). ζ = b/b꜀; ζ below 1 is underdamped, 1 is critical, and above 1 is overdamped.</span>
+        </label>
         <label>Time to simulate (s)
           <div class="paired-input"><input type="range" id="tend-range" data-target="tend" min="5" max="60" step="1" value="20" aria-label="tend slider"><input type="number" id="tend" value="20" min="5" max="60" step="1" aria-label="tend value"></div></label>
       </div>
-      <p class="hint">Use at least two periods so the period can be measured.</p>
+      <p class="hint">Use at least two periods for a reliable measured period. Critical and overdamped motion do not complete oscillations.</p>
     </section>
 
     <section class="card" id="results">
@@ -72,7 +75,7 @@
 
     <section class="card" id="moments-section">
       <h2>Four moments of one cycle</h2>
-      <p class="section-note">The red arc marks the angle from vertical. The green arrow shows tangential velocity; its length indicates speed.</p>
+      <p class="section-note">For non-oscillatory motion, these become snapshots at fractions of the undamped small-angle period. The red arc marks the angle from vertical; the green arrow shows tangential velocity.</p>
       <div class="moments" id="moments"></div>
       <div class="table-wrap" id="moments-table"></div>
     </section>
@@ -86,14 +89,14 @@
 
     <section class="card" id="period-analysis">
       <h2>Period against starting angle</h2>
-      <p class="section-note">The curve shows the nonlinear increase in period as the starting angle grows.</p>
+      <p class="section-note">The curve is the undamped nonlinear-period approximation; it does not model the damped period.</p>
       <div id="plot-period" class="plot"></div>
     </section>
 
     <section class="card" id="checks-section">
       <h2>Conservation and accuracy checks</h2>
       <div class="table-wrap" id="checks"></div>
-      <p class="hint">With damping off, total energy should remain constant. With damping on, the energy lost should match the work done by friction. The measured period is compared with the analytic series.</p>
+      <p class="hint">With damping off, total energy should remain constant. With damping on, the energy lost should match the work done by viscous damping. The period comparison applies only when the pendulum oscillates.</p>
     </section>
 
     <section class="card" id="equations">
@@ -102,7 +105,7 @@
       <p>Small-angle period: T₀ = 2π√(L/g)</p>
       <p>Series: T ≈ T₀(1 + θ₀²/16 + 11θ₀⁴/3072)</p>
       <p>Speed v = Lθ̇, height h = L(1 − cos θ), energy per kg E = ½v² + gh</p>
-      <p>Critical damping b = 2√(g/L). Amplitude half-life = 2 ln2 / b.</p>
+      <p>Critical damping b꜀ = 2√(g/L), damping ratio ζ = b/b꜀. Amplitude envelope half-life = 2 ln2 / b.</p>
     </section>
   </main>
 
