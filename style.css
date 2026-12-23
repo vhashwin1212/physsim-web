@@ -267,3 +267,21 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
 @media(max-width:680px){.control-top{grid-template-columns:minmax(0,1fr) 96px}.section-heading{gap:8px}.level-badge{font-size:.61rem;padding:4px 7px}.initial-preview-panel{padding:12px}}
 
 .section-heading h2::before{display:none!important}
+
+
+/* Original PhysSim analysis tabs */
+.analysis-workspace{padding:0;overflow:hidden}
+.analysis-title{padding:20px 20px 13px}
+.analysis-title h2{margin:2px 0 3px;font-size:1.12rem}
+.analysis-tabs{display:flex;gap:5px;overflow-x:auto;padding:0 14px 12px;border-bottom:1px solid var(--border);scrollbar-width:thin}
+.analysis-tab{flex:none;border:1px solid var(--border);border-radius:8px 8px 0 0;background:var(--surface-alt);color:var(--muted);padding:10px 13px;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+.analysis-tab:hover{color:var(--text);border-color:var(--primary)}
+.analysis-tab.active{background:var(--surface);color:var(--text);border-color:var(--primary);border-bottom:2px solid var(--primary);box-shadow:0 -2px 13px var(--primary-soft)}
+.analysis-panel{padding:17px 18px 20px}
+.analysis-panel[hidden]{display:none!important}
+.analysis-panel>.card{margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+.analysis-panel>.card+.card{margin-top:14px}
+.analysis-panel .section-heading{margin-bottom:14px}
+.analysis-panel .plot{min-height:320px}
+.analysis-panel .section-accordion[open] .accordion-content{padding-top:16px}
+@media(max-width:720px){.analysis-title{padding:16px 14px 10px}.analysis-tabs{padding-left:10px;padding-right:10px}.analysis-tab{padding:9px 10px;font-size:.72rem}.analysis-panel{padding:13px 11px 16px}}
