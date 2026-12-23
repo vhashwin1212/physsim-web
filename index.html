@@ -8,16 +8,25 @@
 </head>
 <body>
   <header class="page-head">
-    <h1>PhysSim</h1>
-    <p class="sub">Interactive physics simulations. Change the inputs and the results update live.</p>
+    <div class="header-row">
+      <div>
+        <div class="brand-line">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M6 18C9 10 12 10 15 18C18 26 21 26 24 18C26 12.5 28.5 12.5 30 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="18" r="2.2" fill="#F59E0B"/></svg></span>
+          <h1 class="brand-name">PhysSim</h1>
+        </div>
+        <p class="sub">Interactive physics simulations for mechanics, waves, signals, thermodynamics and more. Adjust parameters, inspect plots, and verify the equations.</p>
+      </div>
+      <div class="theme-control"><span class="theme-label">APPEARANCE</span><button class="theme-toggle" id="theme-toggle" type="button">☀️ <span>Light mode</span></button></div>
+    </div>
   </header>
 
   <main>
     <section class="card">
-      <h2>Simulations</h2>
+      <h2>Simulation catalogue</h2>
+      <p class="section-note">Choose a simulation to open its interactive workbench.</p>
       <div class="cards">
         <a class="card-mini sim-link" href="pendulum.html">
-          <div class="k">Mechanics · Beginner</div>
+          <div class="page-meta"><span class="badge">Mechanics</span><span class="badge warm">Beginner</span></div>
           <div class="v">Simple Pendulum</div>
           <p class="hint">Large-angle swings, damping, energy exchange, and period dependence.</p>
         </a>
@@ -25,5 +34,6 @@
       <p class="hint">More simulations are coming: heat through a wall, projectile, collisions, waves, Fourier, nuclear physics, and van der Waals gas.</p>
     </section>
   </main>
+  <script src="ui/common.js"></script>
 </body>
 </html>
