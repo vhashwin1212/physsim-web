@@ -11,10 +11,7 @@
   <header class="page-head">
     <div class="header-row">
       <div>
-        <div class="brand-line">
-          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M6 18C9 10 12 10 15 18C18 26 21 26 24 18C26 12.5 28.5 12.5 30 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="18" r="2.2" fill="#F59E0B"/></svg></span>
-          <span class="brand-name">PhysSim</span>
-        </div>
+        <div class="brand-line"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><path d="M6 18C9 10 12 10 15 18C18 26 21 26 24 18C26 12.5 28.5 12.5 30 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="18" r="2.2" fill="#F59E0B"/></svg></span><span class="brand-name">PhysSim</span></div>
         <a href="index.html" class="back">← All simulations</a>
         <h1>Simple Pendulum &amp; Damped Oscillations</h1>
         <p class="sub">Explore nonlinear oscillations, viscous damping, energy exchange, and the dependence of period on starting angle.</p>
@@ -23,95 +20,67 @@
       <div class="theme-control"><span class="theme-label">APPEARANCE</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">☀️ <span>Light mode</span></button></div>
     </div>
   </header>
-
   <nav class="page-nav" aria-label="Jump to section">
-    <a href="#experiment">Experiment</a>
-    <a href="#results">Results</a>
-    <a href="#moments-section">Four moments</a>
-    <a href="#time-analysis">Time analysis</a>
-    <a href="#period-analysis">Period analysis</a>
-    <a href="#checks-section">Accuracy checks</a>
-    <a href="#equations">Equations</a>
+    <a href="#experiment">Experiment</a><a href="#results">Results</a><a href="#moments-section">Four moments</a><a href="#time-analysis">Time analysis</a><a href="#period-analysis">Period analysis</a><a href="#checks-section">Accuracy checks</a><a href="#equations">Equations</a>
   </nav>
-
   <main>
     <section class="card" id="experiment">
-      <h2>Experiment parameters</h2>
+      <div class="section-heading input-heading"><div><span class="section-kicker">INPUT</span><h2>Experiment parameters</h2></div><span class="level-badge input-badge">Input</span></div>
       <label class="preset-label">Experiment preset
         <select id="preset">
-          <option value="custom">Custom (use controls below)</option>
-          <option value="small">Small-angle limit (5°, no damping)</option>
-          <option value="large">Large-angle nonlinearity (80°, no damping)</option>
-          <option value="critical">Critical damping (ζ = 1)</option>
-          <option value="overdamped">Overdamped (ζ = 1.5)</option>
-          <option value="moon">Moon gravity</option>
-          <option value="energy">Energy loss vs damping</option>
+          <option value="custom">Custom (use controls below)</option><option value="small">Small-angle limit (5°, no damping)</option><option value="large">Large-angle nonlinearity (80°, no damping)</option><option value="critical">Critical damping (ζ = 1)</option><option value="overdamped">Overdamped (ζ = 1.5)</option><option value="moon">Moon gravity</option><option value="energy">Energy loss vs damping</option>
         </select>
       </label>
-      <div class="grid">
-        <label>Length L (m)
-          <div class="paired-input"><input type="range" id="L-range" data-target="L" min="0.1" max="5" step="0.05" value="1.0" aria-label="L slider"><input type="number" id="L" value="1.0" min="0.1" max="5" step="0.05" aria-label="L value"></div></label>
-        <label>Gravity (× Earth g)
-          <div class="paired-input"><input type="range" id="g-range" data-target="g" min="0.1" max="3" step="0.01" value="1.0" aria-label="g slider"><input type="number" id="g" value="1.0" min="0.1" max="3" step="0.01" aria-label="g value"></div></label>
-        <label>Starting angle θ₀ (°)
-          <div class="paired-input"><input type="range" id="th-range" data-target="th" min="1" max="90" step="1" value="20" aria-label="th slider"><input type="number" id="th" value="20" min="1" max="90" step="1" aria-label="th value"></div></label>
-        <label>Damping b (1/s)
-          <div class="paired-input"><input type="range" id="b-range" data-target="b" min="0" max="70" step="0.01" value="0" aria-label="b slider"><input type="number" id="b" value="0" min="0" max="70" step="0.01" aria-label="b value"></div>
-          <span class="hint">Critical damping: b꜀ = 2√(g/L). ζ = b/b꜀; ζ below 1 is underdamped, 1 is critical, and above 1 is overdamped.</span>
-        </label>
-        <label>Time to simulate (s)
-          <div class="paired-input"><input type="range" id="tend-range" data-target="tend" min="5" max="60" step="1" value="20" aria-label="tend slider"><input type="number" id="tend" value="20" min="5" max="60" step="1" aria-label="tend value"></div></label>
+      <div class="experiment-layout">
+        <div class="input-stack">
+          <div class="control-field"><div class="control-top"><label for="L">Length L (m)</label><input type="number" id="L" value="1.0" min="0.1" max="5" step="0.05"></div><input type="range" id="L-range" data-target="L" min="0.1" max="5" step="0.05" value="1.0"></div>
+          <div class="control-field"><div class="control-top"><label for="g">Gravity (× Earth g)</label><input type="number" id="g" value="1.0" min="0.1" max="3" step="0.01"></div><input type="range" id="g-range" data-target="g" min="0.1" max="3" step="0.01" value="1.0"></div>
+          <div class="control-field angle-control"><div class="control-top"><label for="th">Starting angle θ₀ (°)</label><input type="number" id="th" value="20" min="1" max="90" step="1"></div><input type="range" id="th-range" data-target="th" min="1" max="90" step="1" value="20"><p class="field-help">Measured from the vertical. Release starts from rest, as in the original experiment.</p></div>
+          <div class="control-field"><div class="control-top"><label for="b">Damping b (1/s)</label><input type="number" id="b" value="0" min="0" max="70" step="0.01"></div><input type="range" id="b-range" data-target="b" min="0" max="70" step="0.01" value="0"><p class="field-help">Critical damping: b꜀ = 2√(g/L). ζ = b/b꜀.</p></div>
+          <div class="control-field"><div class="control-top"><label for="tend">Time to simulate (s)</label><input type="number" id="tend" value="20" min="5" max="60" step="1"></div><input type="range" id="tend-range" data-target="tend" min="5" max="60" step="1" value="20"></div>
+        </div>
+        <div class="initial-preview-panel">
+          <div class="preview-title"><span class="section-kicker">ESSENTIAL</span><h3>Initial pendulum state <span>(t = 0)</span></h3></div>
+          <svg id="pendulum-initial" class="pend-svg" viewBox="-2 -2 4 3"></svg>
+          <div class="table-wrap preview-table" id="initial-parameters"></div>
+        </div>
       </div>
-      <p class="hint">Use at least two periods for a reliable measured period. Critical and overdamped motion do not complete oscillations.</p>
+      <p class="hint experiment-hint">Use at least two periods for a reliable measured period. Critical and overdamped motion do not complete oscillations.</p>
     </section>
 
     <section class="card" id="results">
-      <h2>Initial state &amp; result status</h2>
-      <svg id="pendulum-initial" class="pend-svg" viewBox="-2 -2 4 3"></svg>
+      <div class="section-heading essential-heading"><div><span class="section-kicker">ESSENTIAL</span><h2>Result status &amp; summary</h2></div><span class="level-badge essential-badge">Essential</span></div>
       <div id="status" class="status-panel"></div>
-      <h2 style="margin-top:22px">Summary values</h2>
       <div class="cards" id="summary"></div>
     </section>
 
     <section class="card" id="moments-section">
-      <h2>Four moments of one cycle</h2>
-      <p class="section-note">For non-oscillatory motion, these become snapshots at fractions of the undamped small-angle period. The red arc marks the angle from vertical; the green arrow shows tangential velocity.</p>
-      <div class="moments" id="moments"></div>
-      <div class="table-wrap" id="moments-table"></div>
+      <details class="section-accordion" open>
+        <summary class="section-heading core-heading"><div><span class="section-kicker">CORE</span><h2>Four moments of one cycle</h2><p class="section-brief">Compare the pendulum's position and tangential velocity at four points in its motion.</p></div><span class="level-badge core-badge">Core</span></summary>
+        <div class="accordion-content"><p class="section-note">For non-oscillatory motion, these become snapshots at fractions of the undamped small-angle period. The red arc marks the angle from vertical; the green arrow shows tangential velocity.</p><div class="moments" id="moments"></div><div class="table-wrap" id="moments-table"></div></div>
+      </details>
     </section>
 
     <section class="card" id="time-analysis">
-      <h2>Angle and energy over time</h2>
-      <div id="plot-angle" class="plot"></div>
-      <div id="plot-energy" class="plot"></div>
-      <div id="plot-phase" class="plot"></div>
+      <div class="section-heading important-heading"><div><span class="section-kicker">IMPORTANT</span><h2>Time-domain analysis</h2><p class="section-brief">Explore how displacement, energy and phase evolve during the simulation.</p></div><span class="level-badge important-badge">Important</span></div>
+      <details class="plot-accordion" open><summary><span class="plot-dot angle-dot"></span><span>Angle vs time</span><small>Motion</small></summary><div class="accordion-content"><div id="plot-angle" class="plot"></div></div></details>
+      <details class="plot-accordion"><summary><span class="plot-dot energy-dot"></span><span>Energy vs time</span><small>Energy</small></summary><div class="accordion-content"><div id="plot-energy" class="plot"></div></div></details>
+      <details class="plot-accordion"><summary><span class="plot-dot phase-dot"></span><span>Phase portrait</span><small>State space</small></summary><div class="accordion-content"><div id="plot-phase" class="plot"></div></div></details>
     </section>
 
     <section class="card" id="period-analysis">
-      <h2>Period against starting angle</h2>
-      <p class="section-note">The curve is the undamped nonlinear-period approximation; it does not model the damped period.</p>
-      <div id="plot-period" class="plot"></div>
+      <details class="section-accordion"><summary class="section-heading supporting-heading"><div><span class="section-kicker">SUPPORTING</span><h2>Period against starting angle</h2><p class="section-brief">See how the nonlinear pendulum's period increases with release angle.</p></div><span class="level-badge supporting-badge">Supporting</span></summary><div class="accordion-content"><p class="section-note">The curve is the undamped nonlinear-period approximation; it does not model the damped period.</p><div id="plot-period" class="plot"></div></div></details>
     </section>
 
     <section class="card" id="checks-section">
-      <h2>Conservation and accuracy checks</h2>
-      <div class="table-wrap" id="checks"></div>
-      <p class="hint">With damping off, total energy should remain constant. With damping on, the energy lost should match the work done by viscous damping. The period comparison applies only when the pendulum oscillates.</p>
+      <details class="section-accordion"><summary class="section-heading core-heading"><div><span class="section-kicker">CORE</span><h2>Conservation and accuracy checks</h2><p class="section-brief">Verify energy conservation, damping work and period accuracy.</p></div><span class="level-badge core-badge">Core</span></summary><div class="accordion-content"><div class="table-wrap" id="checks"></div><p class="hint">With damping off, total energy should remain constant. With damping on, the energy lost should match the work done by viscous damping. The period comparison applies only when the pendulum oscillates.</p></div></details>
     </section>
 
     <section class="card" id="equations">
-      <h2>Equations &amp; model</h2>
-      <p>Equation of motion: θ̈ = −(g/L) sin θ − b θ̇</p>
-      <p>Small-angle period: T₀ = 2π√(L/g)</p>
-      <p>Series: T ≈ T₀(1 + θ₀²/16 + 11θ₀⁴/3072)</p>
-      <p>Speed v = Lθ̇, height h = L(1 − cos θ), energy per kg E = ½v² + gh</p>
-      <p>Critical damping b꜀ = 2√(g/L), damping ratio ζ = b/b꜀. Amplitude envelope half-life = 2 ln2 / b.</p>
+      <details class="section-accordion"><summary class="section-heading advanced-heading"><div><span class="section-kicker">ADVANCED</span><h2>Equations &amp; model</h2><p class="section-brief">The mathematical model used by the numerical solver.</p></div><span class="level-badge advanced-badge">Advanced</span></summary><div class="accordion-content"><p>Equation of motion: θ̈ = −(g/L) sin θ − b θ̇</p><p>Small-angle period: T₀ = 2π√(L/g)</p><p>Series: T ≈ T₀(1 + θ₀²/16 + 11θ₀⁴/3072)</p><p>Speed v = Lθ̇, height h = L(1 − cos θ), energy per kg E = ½v² + gh</p><p>Critical damping b꜀ = 2√(g/L), damping ratio ζ = b/b꜀. Amplitude envelope half-life = 2 ln2 / b.</p></div></details>
     </section>
   </main>
-
   <footer class="site-footer">PhysSim · Simple Pendulum workbench</footer>
-  <script src="physics/pendulum.js"></script>
-  <script src="ui/common.js"></script>
-  <script src="ui/pendulum-page.js"></script>
+  <script src="physics/pendulum.js"></script><script src="ui/common.js"></script><script src="ui/pendulum-page.js"></script>
 </body>
 </html>
