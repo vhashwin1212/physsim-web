@@ -68,17 +68,19 @@
       if (!response.ok) throw new Error("Logo settings could not be loaded");
       const config = await response.json();
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 9 L75 70" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/><path d="M50 9 A39 39 0 0 1 86 63" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="9" r="5" fill="#E2E8F0"/><circle cx="75" cy="70" r="11" fill="#F59E0B" stroke="#fff" stroke-width="2"/></svg>';
+      host.innerHTML = '<div class="logo-static-mark" aria-hidden="true">' + svg + '</div><div class="logo-effect-canvas" aria-hidden="true"></div>';
+      const effectHost = host.querySelector(".logo-effect-canvas");
       config.settings = {
         ...config.settings, glowColor: "#38BDF8", innerColor: "#10263A",
         middleColor: "#38BDF8", outerColor: "#F8FAFC", mark: "logo",
-        logoScale: 0.9, glow: 2.8, glowRadius: 0.13, lineContrast: 0.95,
-        transparentBackground: true, loop: true
+        logoScale: 1, glow: 3, glowRadius: 0.18, lineContrast: 1,
+        stripes: 88, depth: 0.2, transparentBackground: true, loop: true
       };
       config.assets = [{ slot: "logo", use: "image", data: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) }];
-      logoMount = await mount(host, config);
+      logoMount = await mount(effectHost, config);
     } catch (error) {
       console.error("PhysSim logo reveal could not mount:", error);
-      host.textContent = "PENDULUM LAB";
+      host.classList.add("logo-effect-failed");
     }
   }
 
@@ -138,12 +140,12 @@
         const config = await response.json();
         const assets = await assetsPromise;
         config.settings = {
-          ...config.settings, title: "Pendulum through time", caption: "RK4 trajectory",
-          captions: labels.join("\n"), titles: labels.join("\n"), eachTitle: true,
-          count: 16, path: "orbit", motion: "hand", drag: true,
-          page: "#0B1120", ink: "#E2E8F0", blur: 34, depth: 58, focus: 0, haze: 22,
-          frontSize: 175, size: 42, tilt: 38, shape: "landscape",
-          showCaption: true, counter: true, speed: 0
+          ...config.settings, title: "", caption: "",
+          captions: "", titles: "", eachTitle: false,
+          count: 16, path: "orbit", front: "bottom", motion: "hand", drag: true,
+          page: "#0B1120", ink: "#E2E8F0", blur: 12, depth: 24, focus: 0, haze: 0,
+          frontSize: 220, size: 60, tilt: 8, shape: "landscape",
+          showCaption: false, counter: false, speed: 0
         };
         config.playback = { playing: false, timeSeconds: 0 };
         config.assets = assets;
