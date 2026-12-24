@@ -285,3 +285,46 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
 .analysis-panel .plot{min-height:320px}
 .analysis-panel .section-accordion[open] .accordion-content{padding-top:16px}
 @media(max-width:720px){.analysis-title{padding:16px 14px 10px}.analysis-tabs{padding-left:10px;padding-right:10px}.analysis-tab{padding:9px 10px;font-size:.72rem}.analysis-panel{padding:13px 11px 16px}}
+
+
+/* Subtle Liquid Glass accents — first applied to the pendulum workbench */
+.theme-toggle,.analysis-tab,.page-nav a,.preset-label select{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 76%,white 9%),color-mix(in srgb,var(--surface-alt) 88%,transparent));
+  border-color:color-mix(in srgb,var(--text) 13%,var(--border));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.12),0 5px 16px rgba(0,0,0,.09);
+  -webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%);
+}
+.theme-toggle::before,.analysis-tab::before,.page-nav a::before{
+  content:"";position:absolute;inset:0 0 auto;height:55%;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.035) 62%,transparent);
+  opacity:.8;
+}
+.theme-toggle:hover,.analysis-tab:hover,.page-nav a:hover{
+  transform:translateY(-1px);border-color:color-mix(in srgb,var(--primary) 70%,white);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 16%,var(--surface)),var(--surface));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 7px 20px rgba(56,189,248,.13);
+}
+.analysis-tab.active{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--primary) 19%,var(--surface)),color-mix(in srgb,var(--surface) 88%,transparent));
+  border-color:color-mix(in srgb,var(--primary) 72%,var(--border));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 -2px 15px var(--primary-soft);
+}
+.preset-label select,input[type="number"]{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface-alt) 86%,white 5%),color-mix(in srgb,var(--surface) 94%,transparent));
+  border-color:color-mix(in srgb,var(--text) 13%,var(--border));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 3px 10px rgba(0,0,0,.055);
+}
+.control-field,.initial-preview-panel,.plot-accordion{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 78%,white 4%),color-mix(in srgb,var(--surface-alt) 91%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 6px 18px rgba(0,0,0,.055);
+  -webkit-backdrop-filter:blur(12px) saturate(135%);backdrop-filter:blur(12px) saturate(135%);
+}
+[data-theme="light"] .theme-toggle,[data-theme="light"] .analysis-tab,[data-theme="light"] .page-nav a,
+[data-theme="light"] .preset-label select,[data-theme="light"] input[type="number"]{
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(235,244,251,.82));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 5px 14px rgba(15,23,42,.07);
+}
+@media(prefers-reduced-motion:reduce){
+  .theme-toggle,.analysis-tab,.page-nav a{transition:none!important}
+}
