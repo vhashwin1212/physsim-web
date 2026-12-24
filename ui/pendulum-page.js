@@ -21,6 +21,72 @@
     C.drawPendulum("pendulum-initial", L, th0, 0, `θ₀ = ${th0Deg.toFixed(1)}°`);
   }
 
+
+  // 3D time explorer: a real carousel driven by the computed RK4 trajectory.
+  function renderTimeExplorer(t, theta, omega, L) {
+    const panel = $("tab-moments");
+    let root = $("time-explorer");
+    if (!root) {
+      root = document.createElement("section");
+      root.id = "time-explorer";
+      root.className = "time-explorer";
+      root.innerHTML = `
+        <div class="time-explorer-head"><div><span class="section-kicker">INTERACTIVE TIMELINE</span><h3>Pendulum through time</h3><p>Drag the pixel slider or select a card to inspect the actual simulated state.</p></div><span class="time-readout" id="time-readout">0.000 s</span></div>
+        <div class="time-carousel" id="time-carousel" tabindex="0" aria-label="Pendulum time carousel"></div>
+        <div class="time-controls"><label class="time-slider-label" for="time-index">TIME <input id="time-index" type="range" min="0" max="1" value="0"></label><input id="time-exact" type="number" min="0" step="0.001" value="0" aria-label="Exact time in seconds"><button type="button" id="time-play" class="time-play">▶ Play</button></div>
+        <p class="time-caption" id="time-caption" aria-live="polite">Initial release · zero angular velocity</p>`;
+      panel.insertBefore(root, panel.firstChild);
+    }
+    const slider = $("time-index"), exact = $("time-exact"), carousel = $("time-carousel");
+    slider.max = String(t.length - 1);
+    exact.max = String(t[t.length - 1]);
+    let current = 0, playTimer = null;
+    function select(index) {
+      current = Math.max(0, Math.min(t.length - 1, Math.round(index)));
+      slider.value = String(current);
+      exact.value = t[current].toFixed(3);
+      $("time-readout").textContent = t[current].toFixed(3) + " s";
+      const offsets = [-2, -1, 0, 1, 2];
+      carousel.innerHTML = offsets.map((offset) => {
+        const i = Math.max(0, Math.min(t.length - 1, current + offset * 250));
+        const angle = (theta[i] * 180 / Math.PI).toFixed(1);
+        const speed = (L * omega[i]).toFixed(3);
+        return `<button type="button" class="time-card ${offset === 0 ? "is-front" : ""}" data-index="${i}" style="--depth:${Math.abs(offset)};--side:${offset}">
+          <span class="time-card-label">${t[i].toFixed(2)} s</span>
+          <svg id="time-pend-${offset + 2}" class="pend-svg" viewBox="-2 -2 4 3"></svg>
+          <span class="time-card-data">θ ${angle}° · v ${speed} m/s</span>
+        </button>`;
+      }).join("");
+      offsets.forEach((offset) => {
+        const i = Math.max(0, Math.min(t.length - 1, current + offset * 250));
+        C.drawPendulum("time-pend-" + (offset + 2), L, theta[i], omega[i], "");
+      });
+      carousel.querySelectorAll(".time-card").forEach((card) => card.addEventListener("click", () => select(Number(card.dataset.index))));
+      $("time-caption").textContent = "t = " + t[current].toFixed(3) + " s · angle " + (theta[current] * 180 / Math.PI).toFixed(2) + "° · angular velocity " + omega[current].toFixed(3) + " rad/s";
+    }
+    slider.oninput = () => select(Number(slider.value));
+    exact.onchange = () => select(Number(exact.value) / P.DT);
+    carousel.onkeydown = (event) => {
+      if (event.key === "ArrowLeft") { event.preventDefault(); select(current - 250); }
+      if (event.key === "ArrowRight") { event.preventDefault(); select(current + 250); }
+    };
+    $("time-play").onclick = () => {
+      if (playTimer) {
+        clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play";
+      } else {
+        if (current >= t.length - 1) select(0);
+        $("time-play").textContent = "Ⅱ Pause";
+        playTimer = setInterval(() => {
+          if (current >= t.length - 1) {
+            clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play"; return;
+          }
+          select(current + 40);
+        }, 40);
+      }
+    };
+    select(current);
+  }
+
   function run() {
     const { L, g, th0Deg, b, tEnd } = readInputs();
     if (!(L > 0 && g > 0 && th0Deg > 0 && tEnd > 0 && b >= 0)) {
@@ -132,6 +198,7 @@
       errPeriod === null ? "not oscillating" : errPeriod.toFixed(4),
       errPeriod !== null && errPeriod < 1 ? "PASS" : (errPeriod === null ? "n/a" : "REVIEW")]);
     C.renderTable("checks", ["Check", "Error", "Verdict"], rows);
+    renderTimeExplorer(t, theta, omega, L);
   }
 
   // Keep the initial-state preview live while hiding stale simulation results.
@@ -151,6 +218,9 @@
   updateInitialPreview();
 
   $("simulate-btn").addEventListener("click", () => {
+    const button = $("simulate-btn");
+    button.classList.remove("launching"); void button.offsetWidth; button.classList.add("launching");
+    window.setTimeout(() => button.classList.remove("launching"), 950);
     run();
     if (!$("results").hidden) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
   });
