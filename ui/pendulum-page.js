@@ -58,13 +58,18 @@
     if (!host || logoMount) return;
     try {
       const [{ mount }, response] = await Promise.all([
-        import("../uxpilot/logo%20reveal/effect.js"),
-        fetch("uxpilot/logo%20reveal/settings.json")
+        import(new URL("uxpilot/logo%20reveal/effect.js", document.baseURI).href),
+        fetch(new URL("uxpilot/logo%20reveal/settings.json", document.baseURI))
       ]);
       if (!response.ok) throw new Error("Logo settings could not be loaded");
       const config = await response.json();
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 9 L75 70" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/><path d="M50 9 A39 39 0 0 1 86 63" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="9" r="5" fill="#E2E8F0"/><circle cx="75" cy="70" r="11" fill="#F59E0B" stroke="#fff" stroke-width="2"/></svg>';
-      config.settings = { ...config.settings, background: "#0B1120", accentColor: "#38BDF8", accentColor2: "#F59E0B", glowColor: "#38BDF8", innerColor: "#111827", middleColor: "#94A3B8", outerColor: "#E2E8F0", mark: "nodey", transparentBackground: true };
+      config.settings = {
+        ...config.settings, glowColor: "#38BDF8", innerColor: "#10263A",
+        middleColor: "#38BDF8", outerColor: "#F8FAFC", mark: "logo",
+        logoScale: 0.9, glow: 2.8, glowRadius: 0.13, lineContrast: 0.95,
+        transparentBackground: true, loop: true
+      };
       config.assets = [{ slot: "logo", use: "image", data: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) }];
       logoMount = await mount(host, config);
     } catch (error) {
@@ -100,6 +105,10 @@
       exact.value = t[current].toFixed(3);
       $("time-readout").textContent = t[current].toFixed(3) + " s";
       $("time-caption").textContent = "t = " + t[current].toFixed(3) + " s · angle " + (theta[current] * 180 / Math.PI).toFixed(2) + "° · angular velocity " + omega[current].toFixed(3) + " rad/s";
+      if (carouselMount) {
+        const frame = Math.round(current / Math.max(1, t.length - 1) * (samples.length - 1));
+        carouselMount.show({ card: frame });
+      }
     }
     slider.oninput = () => select(Number(slider.value));
     exact.onchange = () => select(Math.round(Number(exact.value) / P.DT));
@@ -118,16 +127,25 @@
     (async () => {
       try {
         const [{ mount }, response] = await Promise.all([
-          import("../uxpilot/carousel/effect.js"),
-          fetch("uxpilot/carousel/settings.json")
+          import(new URL("uxpilot/carousel/effect.js", document.baseURI).href),
+          fetch(new URL("uxpilot/carousel/settings.json", document.baseURI))
         ]);
         if (!response.ok) throw new Error("Carousel settings could not be loaded");
         const config = await response.json();
-        config.settings = { ...config.settings, title: "Pendulum through time", caption: "RK4 trajectory", captions: labels.join("\n"), titles: labels.join("\n"), eachTitle: true, count: 16, path: "orbit", motion: "hand", drag: true, page: "#0B1120", ink: "#E2E8F0", blur: 58, depth: 78, focus: 0, frontSize: 125, size: 34, showCaption: true };
+        const assets = await assetsPromise;
+        config.settings = {
+          ...config.settings, title: "Pendulum through time", caption: "RK4 trajectory",
+          captions: labels.join("\n"), titles: labels.join("\n"), eachTitle: true,
+          count: 16, path: "orbit", motion: "hand", drag: true,
+          page: "#0B1120", ink: "#E2E8F0", blur: 34, depth: 58, focus: 0, haze: 22,
+          frontSize: 175, size: 42, tilt: 38, shape: "landscape",
+          showCaption: true, counter: true, speed: 0
+        };
         config.playback = { playing: false, timeSeconds: 0 };
         config.assets = assets;
-        if (carouselMount) { await carouselMount.update({ settings: config.settings, assets }); }
+        if (carouselMount) await carouselMount.update({ settings: config.settings, assets });
         else carouselMount = await mount($("uxp-carousel-host"), config);
+        select(current);
       } catch (error) {
         console.error("UX Pilot carousel could not mount:", error);
         $("uxp-carousel-host").textContent = "The 3D carousel could not be loaded. The time slider remains available.";
