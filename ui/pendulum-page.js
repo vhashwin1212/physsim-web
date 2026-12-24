@@ -92,6 +92,28 @@
     }
   }
 
+  // Keep the time explorer independent of a possibly stale/mismatched physics bundle.
+  // Binary search also avoids assuming that samples always use the global DT constant.
+  function interpolatePendulumState(times, angles, velocities, requestedTime) {
+    const last = times.length - 1;
+    if (last < 1) throw new Error("The simulation needs at least two time samples.");
+    const endTime = Number(times[last]);
+    const time = Math.max(Number(times[0]), Math.min(endTime, Number(requestedTime) || 0));
+    let low = 0, high = last;
+    while (low + 1 < high) {
+      const mid = (low + high) >> 1;
+      if (Number(times[mid]) <= time) low = mid;
+      else high = mid;
+    }
+    const span = Number(times[low + 1]) - Number(times[low]);
+    const fraction = span > 0 ? (time - Number(times[low])) / span : 0;
+    return {
+      time,
+      theta: Number(angles[low]) + fraction * (Number(angles[low + 1]) - Number(angles[low])),
+      omega: Number(velocities[low]) + fraction * (Number(velocities[low + 1]) - Number(velocities[low]))
+    };
+  }
+
   function renderTimeExplorer(t, theta, omega, L, g, damping) {
     if (explorerPlayTimer) { clearInterval(explorerPlayTimer); explorerPlayTimer = null; }
     if (explorerDynamicTimer) { clearTimeout(explorerDynamicTimer); explorerDynamicTimer = null; }
@@ -127,12 +149,17 @@
     const samples = Array.from({ length: 16 }, (_, n) => Math.round(n * (t.length - 1) / 15));
     const assetsPromise = Promise.all(samples.map(async (i) => ({ slot: "pictures", use: "image", data: await pendulumSnapshot(theta[i], t[i], L * omega[i]) })));
     const labels = samples.map((i) => t[i].toFixed(2) + " s");
+    slider.min = "0";
     slider.max = String(t[t.length - 1]);
+    slider.step = "0.001";
+    slider.value = "0";
+    exact.min = "0";
     exact.max = String(t[t.length - 1]);
+    exact.step = "0.001";
     let current = 0, carouselAssets = [], carouselSettings = null, pendingCarouselState = null, carouselUpdating = false;
     function select(time) {
       current = Math.max(0, Math.min(t[t.length - 1], Number(time) || 0));
-      const state = P.stateAtTime(t, theta, omega, current);
+      const state = interpolatePendulumState(t, theta, omega, current);
       slider.value = String(current);
       exact.value = current.toFixed(3);
       const velocity = L * state.omega;
