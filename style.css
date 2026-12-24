@@ -370,3 +370,19 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
 }
 [data-theme="light"] #summary .card-mini::before{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.12) 70%,transparent)}
 @media(prefers-reduced-motion:reduce){#summary .card-mini{transition:none!important}}
+
+
+/* Explicit simulation action */
+.simulate-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;min-height:48px;margin-top:18px;padding:12px 20px;
+  border:1px solid color-mix(in srgb,var(--primary) 65%,white 10%);
+  border-radius:11px;background:linear-gradient(135deg,var(--primary),color-mix(in srgb,var(--primary) 72%,#0F172A));
+  color:#061522;font-size:.95rem;font-weight:800;letter-spacing:.015em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 7px 20px color-mix(in srgb,var(--primary) 22%,transparent);
+  cursor:pointer;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+.simulate-button:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 25px color-mix(in srgb,var(--primary) 30%,transparent)}
+.simulate-button:active{transform:translateY(0)}
+.simulate-button:focus-visible{outline:3px solid var(--primary-soft);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.simulate-button{transition:none}}
