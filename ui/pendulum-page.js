@@ -25,6 +25,7 @@
   // UX Pilot 3D carousel, populated with SVG snapshots from the actual RK4 trajectory.
   let carouselMount = null;
   let logoMount = null;
+  let explorerPlayTimer = null, explorerDynamicTimer = null, explorerDynamicToken = 0;
 
   async function pendulumSnapshot(angle, time, speed) {
     const cx = 120, cy = 42, radius = 110;
@@ -92,6 +93,9 @@
   }
 
   function renderTimeExplorer(t, theta, omega, L, g, damping) {
+    if (explorerPlayTimer) { clearInterval(explorerPlayTimer); explorerPlayTimer = null; }
+    if (explorerDynamicTimer) { clearTimeout(explorerDynamicTimer); explorerDynamicTimer = null; }
+    explorerDynamicToken++;
     const panel = $("tab-moments");
     let root = $("time-explorer");
     if (!root) {
@@ -125,7 +129,7 @@
     const labels = samples.map((i) => t[i].toFixed(2) + " s");
     slider.max = String(t[t.length - 1]);
     exact.max = String(t[t.length - 1]);
-    let current = 0, playTimer = null, carouselAssets = [], carouselSettings = null, dynamicUpdateTimer = null, dynamicUpdateToken = 0;
+    let current = 0, carouselAssets = [], carouselSettings = null;
     function select(time) {
       current = Math.max(0, Math.min(t[t.length - 1], Number(time) || 0));
       const state = P.stateAtTime(t, theta, omega, current);
@@ -162,16 +166,16 @@
       if (carouselMount) carouselMount.show({ card: frame });
       // Refresh the active carousel card with the exact selected RK4 state.
       // Throttle updates while scrubbing so the exported WebGL effect stays responsive.
-      const updateToken = ++dynamicUpdateToken;
-      if (dynamicUpdateTimer) clearTimeout(dynamicUpdateTimer);
+      const updateToken = ++explorerDynamicToken;
+      if (explorerDynamicTimer) clearTimeout(explorerDynamicTimer);
       if (carouselMount && carouselSettings && carouselAssets.length) {
-        dynamicUpdateTimer = setTimeout(async () => {
+        explorerDynamicTimer = setTimeout(async () => {
           try {
             const image = await pendulumSnapshot(state.theta, current, velocity);
-            if (updateToken !== dynamicUpdateToken) return;
+            if (updateToken !== explorerDynamicToken) return;
             carouselAssets[frame] = { slot: "pictures", use: "image", data: image };
             await carouselMount.update({ settings: carouselSettings, assets: carouselAssets });
-            if (updateToken === dynamicUpdateToken) carouselMount.show({ card: frame });
+            if (updateToken === explorerDynamicToken) carouselMount.show({ card: frame });
           } catch (error) {
             console.warn("Could not refresh the selected carousel frame:", error);
           }
@@ -181,12 +185,12 @@
     slider.oninput = () => select(Number(slider.value));
     exact.onchange = () => select(Number(exact.value));
     $("time-play").onclick = () => {
-      if (playTimer) { clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play"; }
+      if (explorerPlayTimer) { clearInterval(explorerPlayTimer); explorerPlayTimer = null; $("time-play").textContent = "▶ Play"; }
       else {
         if (current >= t[t.length - 1]) select(0);
         $("time-play").textContent = "Ⅱ Pause";
-        playTimer = setInterval(() => {
-          if (current >= t[t.length - 1]) { clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play"; return; }
+        explorerPlayTimer = setInterval(() => {
+          if (current >= t[t.length - 1]) { clearInterval(explorerPlayTimer); explorerPlayTimer = null; $("time-play").textContent = "▶ Play"; return; }
           select(Math.min(t[t.length - 1], current + 0.04));
         }, 40);
       }
