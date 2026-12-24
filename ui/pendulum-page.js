@@ -30,7 +30,7 @@
   async function pendulumSnapshot(angle, time, speed) {
     const cx = 120, cy = 42, radius = 110;
     const x = cx + radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 240 300">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1600" viewBox="0 0 240 300">
       <defs>
         <marker id="velocityArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#34d399"/></marker>
         <linearGradient id="rope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
@@ -39,7 +39,7 @@
       </defs>
       <rect width="240" height="300" rx="8" fill="#0B1120"/>
       <rect x="8" y="7" width="224" height="25" rx="7" fill="#111827" stroke="#334155"/>
-      <text x="120" y="24" text-anchor="middle" fill="#F8FAFC" font-size="14" font-weight="700" font-family="Arial">t = ${time.toFixed(3)} s</text>
+      <text x="120" y="24" text-anchor="middle" fill="#F8FAFC" font-size="18" font-weight="700" font-family="Arial, sans-serif">t = ${time.toFixed(3)} s</text>
       <path d="M${cx-28} ${cy+radius} A${radius} ${radius} 0 0 0 ${cx+28} ${cy+radius}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>
       <path d="M${cx} ${cy} L${x} ${y}" stroke="url(#rope)" stroke-width="3.5" stroke-linecap="round"/>
       <circle cx="${cx}" cy="${cy}" r="5" fill="#e2e8f0"/>
@@ -47,9 +47,9 @@
       <circle cx="${x}" cy="${y}" r="13" fill="url(#bob)" stroke="#fff7ed" stroke-width="1.5"/>
       ${Math.abs(speed) > 0.005 ? `<line x1="${x}" y1="${y}" x2="${x + 42 * Math.sign(speed) * Math.cos(angle)}" y2="${y - 42 * Math.sign(speed) * Math.sin(angle)}" stroke="#34d399" stroke-width="3" stroke-linecap="round" marker-end="url(#velocityArrow)"/>` : ""}
       <rect x="8" y="235" width="224" height="57" rx="8" fill="#111827" stroke="#334155"/>
-      <text x="120" y="254" text-anchor="middle" fill="#7DD3FC" font-size="14" font-weight="700" font-family="Arial">θ = ${(angle * 180 / Math.PI).toFixed(2)}°</text>
-      <text x="120" y="271" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="600" font-family="Arial">v = ${Math.abs(speed).toFixed(3)} m/s</text>
-      <text x="120" y="285" text-anchor="middle" fill="#34D399" font-size="10" font-weight="600" font-family="Arial">${Math.abs(speed) <= 0.005 ? "Instantaneously at rest" : speed > 0 ? "Direction: counter-clockwise" : "Direction: clockwise"}</text>
+      <text x="120" y="254" text-anchor="middle" fill="#7DD3FC" font-size="18" font-weight="700" font-family="Arial, sans-serif">θ = ${(angle * 180 / Math.PI).toFixed(2)}°</text>
+      <text x="120" y="271" text-anchor="middle" fill="#F8FAFC" font-size="16" font-weight="700" font-family="Arial, sans-serif">Speed: ${Math.abs(speed).toFixed(3)} m/s</text>
+      <text x="120" y="285" text-anchor="middle" fill="#34D399" font-size="12" font-weight="700" font-family="Arial, sans-serif">${Math.abs(speed) <= 0.005 ? "At rest · turning point" : speed > 0 ? "Moving counter-clockwise" : "Moving clockwise"}</text>
     </svg>`;
     // The exported carousel accepts raster image assets; rasterize each SVG frame.
     const image = new Image();
@@ -59,7 +59,7 @@
       image.onerror = () => reject(new Error("Pendulum snapshot could not be rasterized"));
     });
     const canvas = document.createElement("canvas");
-    canvas.width = 640; canvas.height = 800;
+    canvas.width = 1280; canvas.height = 1600;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas 2D is unavailable for carousel snapshots");
     context.drawImage(image, 0, 0);
