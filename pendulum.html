@@ -45,16 +45,17 @@
           <div class="table-wrap preview-table" id="initial-parameters"></div>
         </div>
       </div>
-      <p class="hint experiment-hint">Use at least two periods for a reliable measured period. Critical and overdamped motion do not complete oscillations.</p>
+      <button class="simulate-button" id="simulate-btn" type="button">▶ Simulate</button>
+      <p class="hint experiment-hint">Adjust the parameters, then press Simulate to generate the pendulum state, summary, plots and accuracy checks.</p>
     </section>
 
-    <section class="card" id="results">
+    <section class="card" id="results" hidden>
       <div class="section-heading essential-heading"><div><span class="section-kicker">ESSENTIAL</span><h2>Result status &amp; summary</h2></div><span class="level-badge essential-badge">Essential</span></div>
       <div id="status" class="status-panel"></div>
       <div class="cards" id="summary"></div>
     </section>
 
-    <section class="analysis-workspace card" id="analysis">
+    <section class="analysis-workspace card" id="analysis" hidden>
       <div class="analysis-title"><span class="section-kicker">ANALYSIS WORKBENCH</span><h2>Explore the results</h2><p class="section-brief">The same five analysis tabs as the original PhysSim layout.</p></div>
       <div class="analysis-tabs" role="tablist" aria-label="Pendulum analysis">
         <button class="analysis-tab active" role="tab" aria-selected="true" data-panel="tab-moments">🔴 Four-Moment Snapshots</button>
