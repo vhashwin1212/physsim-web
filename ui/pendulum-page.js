@@ -89,7 +89,7 @@
     }
   }
 
-  function renderTimeExplorer(t, theta, omega, L) {
+  function renderTimeExplorer(t, theta, omega, L, g, damping) {
     const panel = $("tab-moments");
     let root = $("time-explorer");
     if (!root) {
