@@ -27,7 +27,7 @@
   let logoMount = null;
 
   async function pendulumSnapshot(angle, time, speed) {
-    const cx = 120, cy = 42, radius = 184;
+    const cx = 120, cy = 42, radius = 110;
     const x = cx + radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 240 300">
       <defs>
@@ -133,19 +133,19 @@
       const alpha = -(g / L) * Math.sin(state.theta) - damping * state.omega;
       const speed = Math.abs(velocity);
       const direction = Math.abs(state.omega) <= 0.005 ? "At a turning point · instantaneously at rest" : (state.omega > 0 ? "Moving counter-clockwise" : "Moving clockwise");
-      const x = 160 + 190 * Math.sin(state.theta), y = 34 + 190 * Math.cos(state.theta);
+      const x = 160 + 130 * Math.sin(state.theta), y = 34 + 130 * Math.cos(state.theta);
       const arrowScale = Math.min(48, 13 + speed * 15), sign = Math.sign(state.omega);
       const vx = sign * Math.cos(state.theta), vy = -sign * Math.sin(state.theta);
       const ke = 0.5 * speed * speed, pe = g * L * (1 - Math.cos(state.theta));
       $("instant-pendulum-svg").innerHTML =
         '<defs><marker id="instantVelocityArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#35E59A"/></marker></defs>' +
-        '<path d="M0 34 A190 190 0 0 0 320 34" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 6"/>' +
-        '<line x1="160" y1="34" x2="160" y2="232" stroke="#64748b" stroke-dasharray="4 5" opacity=".7"/>' +
+        '<path d="M30 34 A130 130 0 0 0 290 34" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 6"/>' +
+        '<line x1="160" y1="34" x2="160" y2="170" stroke="#64748b" stroke-dasharray="4 5" opacity=".7"/>' +
         '<line x1="160" y1="34" x2="' + x + '" y2="' + y + '" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>' +
         '<circle cx="160" cy="34" r="7" fill="#e2e8f0"/><circle cx="' + x + '" cy="' + y + '" r="23" fill="#f59e0b" opacity=".18"/>' +
         '<circle cx="' + x + '" cy="' + y + '" r="16" fill="#fbbf24" stroke="#fff7ed" stroke-width="2"/>' +
         (speed > 0.005 ? '<line x1="' + x + '" y1="' + y + '" x2="' + (x + vx * arrowScale) + '" y2="' + (y + vy * arrowScale) + '" stroke="#35E59A" stroke-width="4" stroke-linecap="round" marker-end="url(#instantVelocityArrow)"/>' : '') +
-        '<text x="160" y="276" text-anchor="middle" fill="#E2E8F0" font-size="12">' + (state.theta * 180 / Math.PI).toFixed(2) + '°</text>';
+        '<text x="160" y="242" text-anchor="middle" fill="#E2E8F0" font-size="12">' + (state.theta * 180 / Math.PI).toFixed(2) + '°</text>';
       $("instant-direction").textContent = direction;
       $("instant-angle").textContent = (state.theta * 180 / Math.PI).toFixed(2) + "°";
       $("instant-omega").textContent = state.omega.toFixed(4) + " rad/s";
