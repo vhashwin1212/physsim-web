@@ -139,7 +139,7 @@
       const ke = 0.5 * speed * speed, pe = g * L * (1 - Math.cos(state.theta));
       $("instant-pendulum-svg").innerHTML =
         '<defs><marker id="instantVelocityArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#35E59A"/></marker></defs>' +
-        '<path d="M0 34 A190 190 0 0 1 320 34" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 6"/>' +
+        '<path d="M0 34 A190 190 0 0 0 320 34" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 6"/>' +
         '<line x1="160" y1="34" x2="160" y2="232" stroke="#64748b" stroke-dasharray="4 5" opacity=".7"/>' +
         '<line x1="160" y1="34" x2="' + x + '" y2="' + y + '" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>' +
         '<circle cx="160" cy="34" r="7" fill="#e2e8f0"/><circle cx="' + x + '" cy="' + y + '" r="23" fill="#f59e0b" opacity=".18"/>' +
