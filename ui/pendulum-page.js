@@ -22,7 +22,44 @@
   }
 
 
-  // 3D time explorer: a real carousel driven by the computed RK4 trajectory.
+  // UX Pilot 3D carousel, populated with SVG snapshots from the actual RK4 trajectory.
+  let carouselMount = null;
+  let logoMount = null;
+
+  function pendulumSnapshot(angle, time, speed) {
+    const cx = 120, cy = 34, radius = 76;
+    const x = cx + radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190">
+      <defs><linearGradient id="rope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient><radialGradient id="bob"><stop stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs>
+      <path d="M${cx-16} ${cy+radius} A${radius} ${radius} 0 0 0 ${cx+16} ${cy+radius}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 5" opacity=".55"/>
+      <path d="M${cx} ${cy} L${x} ${y}" stroke="url(#rope)" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy}" r="7" fill="#e2e8f0"/><circle cx="${x}" cy="${y}" r="15" fill="url(#bob)" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
+      <text x="120" y="158" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Arial">t = ${time.toFixed(2)} s</text>
+      <text x="120" y="176" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Arial">θ ${(angle*180/Math.PI).toFixed(1)}° · v ${speed.toFixed(2)} m/s</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  async function mountPendulumLogo() {
+    const host = $("logo-effect");
+    if (!host || logoMount) return;
+    try {
+      const [{ mount }, response] = await Promise.all([
+        import("../uxpilot/logo%20reveal/effect.js"),
+        fetch("../uxpilot/logo%20reveal/settings.json")
+      ]);
+      if (!response.ok) throw new Error("Logo settings could not be loaded");
+      const config = await response.json();
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 9 L75 70" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/><path d="M50 9 A39 39 0 0 1 86 63" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="9" r="5" fill="#E2E8F0"/><circle cx="75" cy="70" r="11" fill="#F59E0B" stroke="#fff" stroke-width="2"/></svg>';
+      config.settings = { ...config.settings, background: "#0B1120", accentColor: "#38BDF8", accentColor2: "#F59E0B", glowColor: "#38BDF8", innerColor: "#111827", middleColor: "#94A3B8", outerColor: "#E2E8F0", mark: "nodey", transparentBackground: true };
+      config.assets = [{ slot: "logo", use: "image", data: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg) }];
+      logoMount = await mount(host, config);
+    } catch (error) {
+      console.error("PhysSim logo reveal could not mount:", error);
+      host.textContent = "PENDULUM LAB";
+    }
+  }
+
   function renderTimeExplorer(t, theta, omega, L) {
     const panel = $("tab-moments");
     let root = $("time-explorer");
@@ -31,13 +68,16 @@
       root.id = "time-explorer";
       root.className = "time-explorer";
       root.innerHTML = `
-        <div class="time-explorer-head"><div><span class="section-kicker">INTERACTIVE TIMELINE</span><h3>Pendulum through time</h3><p>Drag the pixel slider or select a card to inspect the actual simulated state.</p></div><span class="time-readout" id="time-readout">0.000 s</span></div>
-        <div class="time-carousel" id="time-carousel" tabindex="0" aria-label="Pendulum time carousel"></div>
+        <div class="time-explorer-head"><div><span class="section-kicker">UX PILOT · 3D CAROUSEL</span><h3>Pendulum through time</h3><p>Each frame is generated from the numerical trajectory calculated by the RK4 solver.</p></div><span class="time-readout" id="time-readout">0.000 s</span></div>
+        <div class="uxp-carousel-host" id="uxp-carousel-host" aria-label="Three-dimensional pendulum time carousel"></div>
         <div class="time-controls"><label class="time-slider-label" for="time-index">TIME <input id="time-index" type="range" min="0" max="1" value="0"></label><input id="time-exact" type="number" min="0" step="0.001" value="0" aria-label="Exact time in seconds"><button type="button" id="time-play" class="time-play">▶ Play</button></div>
         <p class="time-caption" id="time-caption" aria-live="polite">Initial release · zero angular velocity</p>`;
       panel.insertBefore(root, panel.firstChild);
     }
-    const slider = $("time-index"), exact = $("time-exact"), carousel = $("time-carousel");
+    const slider = $("time-index"), exact = $("time-exact");
+    const samples = Array.from({ length: 16 }, (_, n) => Math.round(n * (t.length - 1) / 15));
+    const assets = samples.map((i) => ({ slot: "pictures", use: "image", data: pendulumSnapshot(theta[i], t[i], L * omega[i]) }));
+    const labels = samples.map((i) => t[i].toFixed(2) + " s");
     slider.max = String(t.length - 1);
     exact.max = String(t[t.length - 1]);
     let current = 0, playTimer = null;
@@ -46,45 +86,40 @@
       slider.value = String(current);
       exact.value = t[current].toFixed(3);
       $("time-readout").textContent = t[current].toFixed(3) + " s";
-      const offsets = [-2, -1, 0, 1, 2];
-      carousel.innerHTML = offsets.map((offset) => {
-        const i = Math.max(0, Math.min(t.length - 1, current + offset * 250));
-        const angle = (theta[i] * 180 / Math.PI).toFixed(1);
-        const speed = (L * omega[i]).toFixed(3);
-        return `<button type="button" class="time-card ${offset === 0 ? "is-front" : ""}" data-index="${i}" style="${offset === 0 ? "" : `transform:translateZ(${-Math.abs(offset) * 65}px) scale(${1 - Math.abs(offset) * .105}) rotateY(${offset * -8}deg);opacity:${1 - Math.abs(offset) * .15};filter:blur(${Math.abs(offset) * .65}px)`}">
-          <span class="time-card-label">${t[i].toFixed(2)} s</span>
-          <svg id="time-pend-${offset + 2}" class="pend-svg" viewBox="-2 -2 4 3"></svg>
-          <span class="time-card-data">θ ${angle}° · v ${speed} m/s</span>
-        </button>`;
-      }).join("");
-      offsets.forEach((offset) => {
-        const i = Math.max(0, Math.min(t.length - 1, current + offset * 250));
-        C.drawPendulum("time-pend-" + (offset + 2), L, theta[i], omega[i], "");
-      });
-      carousel.querySelectorAll(".time-card").forEach((card) => card.addEventListener("click", () => select(Number(card.dataset.index))));
       $("time-caption").textContent = "t = " + t[current].toFixed(3) + " s · angle " + (theta[current] * 180 / Math.PI).toFixed(2) + "° · angular velocity " + omega[current].toFixed(3) + " rad/s";
     }
     slider.oninput = () => select(Number(slider.value));
-    exact.onchange = () => select(Number(exact.value) / P.DT);
-    carousel.onkeydown = (event) => {
-      if (event.key === "ArrowLeft") { event.preventDefault(); select(current - 250); }
-      if (event.key === "ArrowRight") { event.preventDefault(); select(current + 250); }
-    };
+    exact.onchange = () => select(Math.round(Number(exact.value) / P.DT));
     $("time-play").onclick = () => {
-      if (playTimer) {
-        clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play";
-      } else {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play"; }
+      else {
         if (current >= t.length - 1) select(0);
         $("time-play").textContent = "Ⅱ Pause";
         playTimer = setInterval(() => {
-          if (current >= t.length - 1) {
-            clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play"; return;
-          }
+          if (current >= t.length - 1) { clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play"; return; }
           select(current + 40);
         }, 40);
       }
     };
-    select(current);
+    select(0);
+    (async () => {
+      try {
+        const [{ mount }, response] = await Promise.all([
+          import("../uxpilot/carousel/effect.js"),
+          fetch("../uxpilot/carousel/settings.json")
+        ]);
+        if (!response.ok) throw new Error("Carousel settings could not be loaded");
+        const config = await response.json();
+        config.settings = { ...config.settings, title: "Pendulum through time", caption: "RK4 trajectory", captions: labels.join("\n"), titles: labels.join("\n"), eachTitle: true, count: 16, path: "orbit", motion: "hand", drag: true, page: "#0B1120", ink: "#E2E8F0", blur: 58, depth: 78, focus: 0, frontSize: 125, size: 34, showCaption: true };
+        config.playback = { playing: false, timeSeconds: 0 };
+        config.assets = assets;
+        if (carouselMount) { await carouselMount.update({ settings: config.settings, assets }); }
+        else carouselMount = await mount($("uxp-carousel-host"), config);
+      } catch (error) {
+        console.error("UX Pilot carousel could not mount:", error);
+        $("uxp-carousel-host").textContent = "The 3D carousel could not be loaded. The time slider remains available.";
+      }
+    })();
   }
 
   function run() {
@@ -216,6 +251,7 @@
   });
   $("preset").addEventListener("change", updateInitialPreview);
   updateInitialPreview();
+  mountPendulumLogo();
 
   $("simulate-btn").addEventListener("click", () => {
     const button = $("simulate-btn");
