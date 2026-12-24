@@ -481,3 +481,26 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
 .time-explorer-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
 .time-readout { color:#38bdf8; font:600 1rem ui-monospace,monospace; white-space:nowrap; }
 @media (max-width:640px) { .uxp-carousel-host { height:320px; min-height:260px; } .logo-effect-host { width:64px;height:64px; } }
+
+
+/* UX Pilot component sizing and focus refinements */
+.logo-effect-host { width:112px; height:112px; overflow:visible; flex:none; }
+.logo-effect-host > div { width:100%; height:100%; }
+.simulation-logo { gap:0; margin-top:2px; }
+.simulation-logo > span { margin-top:-2px; text-shadow:0 0 12px rgba(56,189,248,.32); }
+.uxp-carousel-host {
+  height:clamp(390px, 43vw, 510px);
+  min-height:390px;
+  background:radial-gradient(ellipse at 50% 48%,rgba(56,189,248,.13),transparent 56%),#0b1120;
+}
+.uxp-carousel-host canvas { max-width:100%; }
+.time-explorer { padding:18px 20px 16px; }
+.time-explorer-head { margin-bottom:10px; }
+.time-explorer-head h3 { font-size:1.18rem; }
+.time-explorer-head p { max-width:720px; }
+.time-readout { min-width:94px; text-align:center; font-size:.9rem; }
+@media(max-width:680px) {
+  .logo-effect-host { width:76px;height:76px; }
+  .uxp-carousel-host { height:340px;min-height:340px; }
+  .time-explorer { padding:12px; }
+}
