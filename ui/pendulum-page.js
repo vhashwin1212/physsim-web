@@ -283,7 +283,7 @@
       C.drawPendulum(`mom-${k}`, L, theta[i], omega[i], `θ = ${(theta[i] * 180 / Math.PI).toFixed(1)}°`);
     });
     C.renderTable("moments-table",
-      ["Snapshot", "Time (s)", "Angle (°)", "Velocity (m/s)"],
+      ["Snapshot", "Time (s)", "Angle θ (°)", "Signed tangential velocity vₜ (m/s)"],
       idx.map((i, k) => [labels[k], t[i].toFixed(3), (theta[i] * 180 / Math.PI).toFixed(2), (L * omega[i]).toFixed(3)]));
 
     C.drawPendulum("pendulum-initial", L, th0, 0, `θ₀ = ${th0Deg.toFixed(1)}°`);
