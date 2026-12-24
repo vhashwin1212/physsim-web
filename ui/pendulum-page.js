@@ -162,7 +162,11 @@
       $("instant-energy").textContent = (ke + pe).toFixed(4) + " J/kg";
       $("time-readout").textContent = current.toFixed(3) + " s";
       $("time-caption").textContent = "t = " + current.toFixed(3) + " s · θ = " + (state.theta * 180 / Math.PI).toFixed(2) + "° · speed = " + speed.toFixed(3) + " m/s · " + direction;
-      const frame = Math.round(current / Math.max(P.DT, t[t.length - 1]) * (samples.length - 1));
+      let frame = 0;
+      for (let i = 0; i < samples.length; i++) {
+        if (current <= t[samples[i]]) { frame = i; break; }
+        frame = i;
+      }
       if (carouselMount) carouselMount.show({ card: frame });
       // Refresh the active carousel card with the exact selected RK4 state.
       // Throttle updates while scrubbing so the exported WebGL effect stays responsive.
@@ -173,13 +177,16 @@
           try {
             const image = await pendulumSnapshot(state.theta, current, velocity);
             if (updateToken !== explorerDynamicToken) return;
-            carouselAssets[frame] = { slot: "pictures", use: "image", data: image };
-            await carouselMount.update({ settings: carouselSettings, assets: carouselAssets });
-            if (updateToken === explorerDynamicToken) carouselMount.show({ card: frame });
+            const nextAssets = carouselAssets.slice();
+            nextAssets[frame] = { slot: "pictures", use: "image", data: image };
+            await carouselMount.update({ settings: carouselSettings, assets: nextAssets });
+            if (updateToken !== explorerDynamicToken) return;
+            carouselAssets = nextAssets;
+            carouselMount.show({ card: frame });
           } catch (error) {
-            console.warn("Could not refresh the selected carousel frame:", error);
+            console.error("Could not refresh the selected carousel frame:", error);
           }
-        }, 120);
+        }, 180);
       }
     }
     slider.oninput = () => select(Number(slider.value));
@@ -210,6 +217,7 @@
         // Only adapt its palette and content labels for PhysSim.
         config.settings = {
           ...config.settings,
+          count: assets.length,
           page: "#0B1120",
           ink: "#E2E8F0",
           title: "Pendulum motion",
@@ -220,6 +228,15 @@
         config.assets = assets;
         if (carouselMount) await carouselMount.update({ settings: config.settings, assets });
         else carouselMount = await mount($("uxp-carousel-host"), config);
+        const host = $("uxp-carousel-host");
+        if (!host.dataset.timeSyncBound) {
+          host.addEventListener("uxp-carousel", (event) => {
+            const picture = Number(event.detail?.picture);
+            if (!Number.isInteger(picture) || picture < 0 || picture >= samples.length) return;
+            select(t[samples[picture]]);
+          });
+          host.dataset.timeSyncBound = "true";
+        }
         select(current);
       } catch (error) {
         console.error("UX Pilot carousel could not mount:", error);
