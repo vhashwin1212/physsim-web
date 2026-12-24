@@ -7,7 +7,7 @@
   const num = (id) => parseFloat($(id).value);
 
   // Plot colours follow the active PhysSim theme.
-  const COLORS = { blue: "#38BDF8", green: "#10B981", red: "#F87171", orange: "#F59E0B", grey: "#94A3B8" };
+  const COLORS = { blue: "#36C5FF", green: "#35E59A", red: "#FF4D6D", orange: "#FFB84D", grey: "#CBD5E1", purple: "#B69CFF" };
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
@@ -41,16 +41,25 @@
         slider.value = numeric.value;
       });
     });
+
     const preset = $("preset");
     const presets = {
       small: { L:1, g:1, th:5, b:0, tend:20 },
       large: { L:1, g:1, th:80, b:0, tend:20 },
-      critical: { L:1, g:1, th:30, b:1, tend:10 },
       moon: { L:1, g:0.17, th:20, b:0, tend:30 },
       energy: { L:1, g:1, th:45, b:0.35, tend:20 }
     };
     if (preset) preset.addEventListener("change", () => {
-      const values = presets[preset.value];
+      let values = presets[preset.value];
+      if (preset.value === "critical" || preset.value === "overdamped") {
+        const L = num("L"), g = num("g") * 9.81;
+        const bCritical = 2 * Math.sqrt(g / L);
+        values = {
+          th: 30,
+          b: preset.value === "critical" ? bCritical : 1.5 * bCritical,
+          tend: 20
+        };
+      }
       if (!values) return;
       Object.entries(values).forEach(([id, value]) => {
         const field = $(id);
@@ -76,7 +85,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTheme);
   else initTheme();
 
-  // Standard Plotly layout used by every plot
+  // Standard Plotly layout used by every simulation page
   function plotLayout(title, xt, yt, extra) {
     return Object.assign({
       title: { text: title, font: { size: 14 } },
@@ -84,8 +93,8 @@
       yaxis: { title: yt, gridcolor: getComputedStyle(document.documentElement).getPropertyValue("--grid").trim(), zerolinecolor: getComputedStyle(document.documentElement).getPropertyValue("--border").trim() },
       margin: { t: 40, r: 20, b: 50, l: 60 },
       legend: { orientation: "h", y: -0.2 },
-      paper_bgcolor: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
-      plot_bgcolor: getComputedStyle(document.documentElement).getPropertyValue("--surface").trim(),
+      paper_bgcolor: document.documentElement.dataset.theme === "dark" ? "#111827" : "#FFFFFF",
+      plot_bgcolor: document.documentElement.dataset.theme === "dark" ? "#070C17" : "#FFFFFF",
       font: { color: getComputedStyle(document.documentElement).getPropertyValue("--text").trim(), family: "Inter, sans-serif" },
       height: 320,
     }, extra || {});
@@ -105,30 +114,27 @@
     const midY = -arcR * Math.cos(th / 2) * 1.65;
     svg.innerHTML = `
       <line x1="0" y1="0" x2="0" y2="${-1.15 * L}" stroke="var(--border)" stroke-width="0.018" stroke-dasharray="0.06 0.05"/>
-      <line x1="0" y1="0" x2="${x}" y2="${y}" stroke="var(--text)" stroke-width="0.03"/>
-      <path d="M 0 ${-arcR} A ${arcR} ${arcR} 0 0 ${sweep} ${arcX} ${arcY}" fill="none" stroke="#F87171" stroke-width="0.025"/>
-      <text x="${midX}" y="${midY}" font-size="0.15" fill="#F87171">${(th * 180 / Math.PI).toFixed(1)}°</text>
+      <line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#E6EDF3" stroke-width="0.045"/>
+      <path d="M 0 ${-arcR} A ${arcR} ${arcR} 0 0 ${sweep} ${arcX} ${arcY}" fill="none" stroke="#FF4D6D" stroke-width="0.035"/>
+      <text x="${midX + 0.12 * L}" y="${midY - 0.04 * L}" font-size="0.14" fill="#FF6B85">${(th * 180 / Math.PI).toFixed(1)}°</text>
       <circle cx="0" cy="0" r="0.05" fill="var(--muted)"/>
-      <circle cx="${x}" cy="${y}" r="0.1" fill="var(--primary)"/>
-      <line x1="${x}" y1="${y}" x2="${tipX}" y2="${tipY}" stroke="var(--success)" stroke-width="0.04"/>
-      <text x="-1.9" y="-1.7" font-size="0.18" fill="var(--text)">${label}</text>`;
+      <circle cx="${x}" cy="${y}" r="0.12" fill="#36C5FF" stroke="#B9EEFF" stroke-width="0.018"/>
+      <line x1="${x}" y1="${y}" x2="${tipX}" y2="${tipY}" stroke="#35E59A" stroke-width="0.055"/>
+      <text x="${-1.5 * L}" y="${-1.27 * L}" font-size="0.16" fill="#E6EDF3">${label}</text>`;
     svg.setAttribute("viewBox", `${-1.7 * L} ${-1.5 * L} ${3.4 * L} ${2 * L}`);
   }
 
-  // Summary card grid. items = [[label, value], ...]
   function renderCards(containerId, items) {
     $(containerId).innerHTML = items.map(([k, v]) =>
       `<div class="card-mini"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
   }
 
-  // Results table. headers = [..], rows = [[cell, cell, ...], ...]
   function renderTable(containerId, headers, rows) {
     const head = headers.map((h) => `<th>${h}</th>`).join("");
     const body = rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
     $(containerId).innerHTML = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
-  // Re-run a function whenever any of the given input ids change
   function onInputs(ids, fn) {
     ids.forEach((id) => $(id).addEventListener("input", fn));
   }

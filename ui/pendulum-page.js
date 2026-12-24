@@ -14,12 +14,23 @@
     };
   }
 
+  function updateInitialPreview() {
+    const { L, th0Deg } = readInputs();
+    if (!(Number.isFinite(L) && L > 0 && Number.isFinite(th0Deg))) return;
+    const th0 = th0Deg * Math.PI / 180;
+    C.drawPendulum("pendulum-initial", L, th0, 0, `θ₀ = ${th0Deg.toFixed(1)}°`);
+  }
+
   function run() {
     const { L, g, th0Deg, b, tEnd } = readInputs();
-    if (!(L > 0 && g > 0 && th0Deg > 0 && tEnd > 0)) {
-      $("status").innerHTML = `<p class="bad">Enter positive values for L, g, angle and time.</p>`;
+    if (!(L > 0 && g > 0 && th0Deg > 0 && tEnd > 0 && b >= 0)) {
+      $("status").innerHTML = `<p class="bad">Enter valid positive values for L, g, angle and time, and a non-negative damping value.</p>`;
       return;
     }
+    // Reveal result panels only after a valid simulation is requested.
+    $("results").hidden = false;
+    $("analysis").hidden = false;
+
     const th0 = th0Deg * Math.PI / 180;
     const { t, theta, omega } = P.simulatePendulum(L, g, th0, b, tEnd);
     const E = P.energyPerKg(L, g, theta, omega);
@@ -27,30 +38,38 @@
     const T0 = P.smallAnglePeriod(L, g);
     const Ts = P.seriesPeriod(L, g, th0);
     const bCrit = P.CRITICAL_DAMPING(L, g);
-    const regime = b === 0 ? "Undamped" : (b < bCrit ? "Underdamped" : "Overdamped or critical");
+    const zeta = b / bCrit;
+    const regime = b === 0 ? "Undamped" :
+      (Math.abs(zeta - 1) <= 0.001 ? "Critically damped" :
+        (zeta < 1 ? "Underdamped" : "Overdamped"));
     const halfLife = b > 0 ? (2 * Math.LN2 / b) : Infinity;
 
-    // Status
     $("status").innerHTML = Tm === null
-      ? `<p class="bad">No complete swing found. Increase the time to simulate.</p>`
-      : `<p class="good">Oscillating. Measured period T = ${Tm.toFixed(3)} s. Damping regime: ${regime}.</p>`;
+      ? `<p class="bad">No complete oscillation found. This is expected for critical or overdamped motion; for underdamped motion, increase the simulation time.</p><p class="section-note">Damping regime: ${regime} (damping ratio ζ = ${zeta.toFixed(3)}).</p>`
+      : `<p class="good">Oscillating. Measured period T = ${Tm.toFixed(3)} s. Damping regime: ${regime} (ζ = ${zeta.toFixed(3)}).</p>`;
     if (th0Deg > 15) {
       $("status").innerHTML += `<p class="warn">Starting angle above 15°: the small-angle formula is less accurate.</p>`;
     }
 
-    // Summary cards
+    const drift = 100 * (Math.max(...E) - Math.min(...E)) / E[0];
+
     C.renderCards("summary", [
       ["Measured period T (s)", Tm === null ? "—" : Tm.toFixed(3)],
       ["Small-angle period T₀ (s)", T0.toFixed(3)],
       ["Period ratio T / T₀", Tm === null ? "—" : (Tm / T0).toFixed(4)],
-      ["Critical damping 2√(g/L) (1/s)", bCrit.toFixed(3)],
+      ["Critical damping b꜀ (1/s)", bCrit.toFixed(3)],
+      ["Damping ratio ζ = b / b꜀", zeta.toFixed(3)],
       ["Amplitude half-life (s)", isFinite(halfLife) ? halfLife.toFixed(2) : "no decay"],
       ["Energy change over run (%)", (100 * (E[E.length - 1] - E[0]) / E[0]).toFixed(3)],
+      ["Energy drift, undamped (%)", b === 0 ? drift.toFixed(4) : "not used"],
     ]);
 
-    // Four moments: t = 0, T/4, T/2, 3T/4
+    // Four equally spaced reference times. For non-oscillatory regimes these
+    // are snapshots over the undamped small-angle period, not cycle quarters.
     const Tu = Tm === null ? T0 : Tm;
-    const labels = ["t = 0", "T/4", "T/2", "3T/4"];
+    const labels = Tm === null
+      ? ["Initial", "T₀/4", "T₀/2", "3T₀/4"]
+      : ["t = 0", "T/4", "T/2", "3T/4"];
     const fracs = [0, 0.25, 0.5, 0.75];
     const idx = fracs.map((f) => Math.min(t.length - 1, Math.round((f * Tu) / P.DT)));
 
@@ -61,13 +80,18 @@
       C.drawPendulum(`mom-${k}`, L, theta[i], omega[i], `θ = ${(theta[i] * 180 / Math.PI).toFixed(1)}°`);
     });
     C.renderTable("moments-table",
-      ["Moment", "Time (s)", "Angle (°)", "Velocity (m/s)"],
+      ["Snapshot", "Time (s)", "Angle (°)", "Velocity (m/s)"],
       idx.map((i, k) => [labels[k], t[i].toFixed(3), (theta[i] * 180 / Math.PI).toFixed(2), (L * omega[i]).toFixed(3)]));
 
-    // Initial state preview
     C.drawPendulum("pendulum-initial", L, th0, 0, `θ₀ = ${th0Deg.toFixed(1)}°`);
+    C.renderTable("initial-parameters", ["Input parameter", "Value"], [
+      ["String length L", `${L.toFixed(2)} m`],
+      ["Release angle θ₀", `${th0Deg.toFixed(1)}°`],
+      ["Gravity", `${(g / P.G_EARTH).toFixed(2)} × gEarth (${g.toFixed(2)} m/s²)`],
+      ["Damping b", `${b.toFixed(2)} 1/s`],
+      ["Duration", `${tEnd.toFixed(1)} s`],
+    ]);
 
-    // Plots
     const tArr = Array.from(t);
     const tDeg = Array.from(theta, (x) => x * 180 / Math.PI);
     const kin = Array.from(omega, (w) => 0.5 * (L * w) ** 2);
@@ -80,7 +104,7 @@
     Plotly.react("plot-energy", [
       { x: tArr, y: kin, type: "scatter", mode: "lines", line: { color: K.red }, name: "Kinetic" },
       { x: tArr, y: pot, type: "scatter", mode: "lines", line: { color: K.green }, name: "Potential" },
-      { x: tArr, y: Array.from(E), type: "scatter", mode: "lines", line: { color: "#0F172A", width: 2 }, name: "Total" },
+      { x: tArr, y: Array.from(E), type: "scatter", mode: "lines", line: { color: K.grey, width: 2 }, name: "Total" },
     ], C.plotLayout("Energy per kg against time", "Time t (s)", "Energy (J/kg)"), { responsive: true });
 
     Plotly.react("plot-phase",
@@ -91,10 +115,8 @@
     Plotly.react("plot-period", [
       { x: angs, y: angs.map((a) => P.seriesPeriod(L, g, a * Math.PI / 180)), type: "scatter", mode: "lines", line: { color: K.blue }, name: "Series period" },
       { x: [th0Deg], y: [Ts], type: "scatter", mode: "markers", marker: { color: K.red, size: 10 }, name: "Current angle" },
-    ], C.plotLayout("Period against starting angle", "Starting angle θ₀ (°)", "Period T (s)"), { responsive: true });
+    ], C.plotLayout("Period against starting angle (undamped approximation)", "Starting angle θ₀ (°)", "Period T (s)"), { responsive: true });
 
-    // Checks
-    const drift = 100 * (Math.max(...E) - Math.min(...E)) / E[0];
     const errPeriod = Tm === null ? null : 100 * Math.abs(Tm - Ts) / Ts;
     const rows = [];
     rows.push(["Energy drift, undamped (%)",
@@ -107,11 +129,61 @@
       rows.push(["Damping work–energy error (% of E₀)", errD.toFixed(4), errD < 1 ? "PASS" : "REVIEW"]);
     }
     rows.push(["Period vs series error (%)",
-      errPeriod === null ? "—" : errPeriod.toFixed(4),
-      errPeriod !== null && errPeriod < 1 ? "PASS" : "REVIEW"]);
+      errPeriod === null ? "not oscillating" : errPeriod.toFixed(4),
+      errPeriod !== null && errPeriod < 1 ? "PASS" : (errPeriod === null ? "n/a" : "REVIEW")]);
     C.renderTable("checks", ["Check", "Error", "Verdict"], rows);
   }
 
-  C.onInputs(["L", "g", "th", "b", "tend"], run);
+  // Keep the initial-state preview live while hiding stale simulation results.
+  ["L", "g", "th", "b", "tend"].forEach((id) => {
+    $(id).addEventListener("input", () => {
+      updateInitialPreview();
+      $("results").hidden = true;
+      $("analysis").hidden = true;
+    });
+    $(id).addEventListener("change", () => {
+      updateInitialPreview();
+      $("results").hidden = true;
+      $("analysis").hidden = true;
+    });
+  });
+  $("preset").addEventListener("change", updateInitialPreview);
+  updateInitialPreview();
+
+  $("simulate-btn").addEventListener("click", () => {
+    run();
+    if (!$("results").hidden) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // Match the original PhysSim analysis workspace: five named tabs.
+  const tabGroups = {
+    "tab-moments": ["moments-section"],
+    "tab-energy": ["time-analysis"],
+    "tab-period": ["period-analysis"],
+    "tab-checks": ["checks-section"],
+    "tab-equations": ["equations"],
+  };
+  Object.entries(tabGroups).forEach(([panelId, ids]) => {
+    const panel = document.getElementById(panelId);
+    ids.forEach((id) => { const node = document.getElementById(id); if (node && panel) panel.appendChild(node); });
+  });
+  document.querySelectorAll(".analysis-tab").forEach((tab) => tab.addEventListener("click", () => {
+    document.querySelectorAll(".analysis-tab").forEach((item) => {
+      const active = item === tab;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".analysis-panel").forEach((panel) => {
+      const active = panel.id === tab.dataset.panel;
+      panel.classList.toggle("active", active);
+      panel.hidden = !active;
+      if (active && window.Plotly) panel.querySelectorAll(".plot").forEach((plot) => {
+        if (plot.data) Plotly.Plots.resize(plot);
+      });
+    });
+  }));
+  document.querySelectorAll("details").forEach((section) => section.addEventListener("toggle", () => {
+    if (section.open && window.Plotly) section.querySelectorAll(".plot").forEach((plot) => { if (plot.data) Plotly.Plots.resize(plot); });
+  }));
   run();
 })();
