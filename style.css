@@ -328,3 +328,43 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
 @media(prefers-reduced-motion:reduce){
   .theme-toggle,.analysis-tab,.page-nav a{transition:none!important}
 }
+
+
+/* Liquid Glass treatment for result summary metric cards */
+#summary .card-mini{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--primary) 20%,var(--border));
+  border-radius:13px;
+  background:linear-gradient(145deg,
+    color-mix(in srgb,var(--surface) 78%,white 7%),
+    color-mix(in srgb,var(--surface-alt) 88%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -1px 0 rgba(0,0,0,.08),0 7px 20px rgba(0,0,0,.075);
+  -webkit-backdrop-filter:blur(15px) saturate(145%);
+  backdrop-filter:blur(15px) saturate(145%);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+#summary .card-mini::before{
+  content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:58%;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 65%,transparent);
+  pointer-events:none;
+}
+#summary .card-mini::after{
+  content:"";position:absolute;z-index:-1;width:105px;height:75px;right:-42px;top:-43px;
+  border-radius:50%;background:radial-gradient(circle,rgba(56,189,248,.15),transparent 70%);
+  pointer-events:none;
+}
+#summary .card-mini:hover{
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb,var(--primary) 48%,var(--border));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 11px 25px rgba(0,0,0,.11),0 0 17px var(--primary-soft);
+}
+#summary .card-mini .k{position:relative;letter-spacing:.015em}
+#summary .card-mini .v{position:relative;text-shadow:0 1px 12px color-mix(in srgb,var(--primary) 12%,transparent)}
+[data-theme="light"] #summary .card-mini{
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(235,245,251,.86));
+  border-color:color-mix(in srgb,var(--primary) 17%,var(--border));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.98),0 7px 19px rgba(15,23,42,.065);
+}
+[data-theme="light"] #summary .card-mini::before{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.12) 70%,transparent)}
+@media(prefers-reduced-motion:reduce){#summary .card-mini{transition:none!important}}
