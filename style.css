@@ -504,3 +504,21 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
   .uxp-carousel-host { height:340px;min-height:340px; }
   .time-explorer { padding:12px; }
 }
+
+/* Keep a clear PhysSim mark visible even while the exported WebGL reveal initializes. */
+.simulation-logo { position:relative; align-items:center; }
+.logo-effect-host { position:relative; width:124px; height:124px; overflow:visible; flex:none; }
+.logo-static-mark { position:absolute; inset:8px; display:grid; place-items:center; z-index:0; filter:drop-shadow(0 0 10px rgba(56,189,248,.48)); }
+.logo-static-mark svg { display:block; width:100%; height:100%; overflow:visible; }
+.logo-effect-canvas { position:absolute; inset:0; z-index:1; width:100%; height:100%; }
+.logo-effect-canvas > div { width:100% !important; height:100% !important; }
+.logo-effect-failed .logo-effect-canvas { display:none; }
+.uxp-carousel-host {
+  height:clamp(360px, 36vw, 440px) !important;
+  min-height:360px !important;
+  background:radial-gradient(ellipse at 50% 48%,rgba(56,189,248,.17),transparent 58%),#0b1120;
+}
+@media(max-width:680px) {
+  .logo-effect-host { width:92px;height:92px; }
+  .uxp-carousel-host { height:330px !important;min-height:330px !important; }
+}
