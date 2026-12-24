@@ -522,3 +522,29 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
   .logo-effect-host { width:92px;height:92px; }
   .uxp-carousel-host { height:330px !important;min-height:330px !important; }
 }
+
+
+/* Preserve the exported UX Pilot carousel geometry; only provide a clean PhysSim stage. */
+.uxp-carousel-host {
+  height: min(620px, 54vw) !important;
+  min-height: 460px !important;
+  background: radial-gradient(ellipse at 50% 48%, rgba(56,189,248,.10), transparent 62%), #0B1120;
+}
+.logo-static-mark { z-index: 2; }
+.logo-effect-canvas { z-index: 1; }
+.logo-static-mark .pendulum-logo-arm {
+  transform-box: view-box;
+  transform-origin: 50px 10px;
+  animation: physimPendulumSwing 2.35s cubic-bezier(.42,0,.58,1) infinite alternate;
+}
+@keyframes physimPendulumSwing {
+  0% { transform: rotate(-27deg); }
+  50% { transform: rotate(0deg); }
+  100% { transform: rotate(27deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-static-mark .pendulum-logo-arm { animation: none; }
+}
+@media (max-width:680px) {
+  .uxp-carousel-host { height: 430px !important; min-height: 430px !important; }
+}
