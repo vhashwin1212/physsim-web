@@ -254,9 +254,10 @@
           // readable instead of burying them under the export's heavy depth haze.
           frontSize: 112,
           depth: 78,
-          blur: 28,
-          focus: 16,
-          haze: 26,
+          // Preserve depth and scale hierarchy while keeping every snapshot sharp.
+          blur: 0,
+          focus: 0,
+          haze: 0,
           page: "#0B1120",
           ink: "#E2E8F0",
           title: "Pendulum motion",
