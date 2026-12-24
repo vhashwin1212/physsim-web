@@ -14,6 +14,13 @@
     };
   }
 
+  function updateInitialPreview() {
+    const { L, th0Deg } = readInputs();
+    if (!(Number.isFinite(L) && L > 0 && Number.isFinite(th0Deg))) return;
+    const th0 = th0Deg * Math.PI / 180;
+    C.drawPendulum("pendulum-initial", L, th0, 0, `θ₀ = ${th0Deg.toFixed(1)}°`);
+  }
+
   function run() {
     const { L, g, th0Deg, b, tEnd } = readInputs();
     if (!(L > 0 && g > 0 && th0Deg > 0 && tEnd > 0 && b >= 0)) {
@@ -127,17 +134,22 @@
     C.renderTable("checks", ["Check", "Error", "Verdict"], rows);
   }
 
-  // Any parameter edit invalidates previous output until Simulate is pressed again.
-  ["L", "g", "th", "b", "tend", "preset"].forEach((id) => {
+  // Keep the initial-state preview live while hiding stale simulation results.
+  ["L", "g", "th", "b", "tend"].forEach((id) => {
     $(id).addEventListener("input", () => {
+      updateInitialPreview();
       $("results").hidden = true;
       $("analysis").hidden = true;
     });
     $(id).addEventListener("change", () => {
+      updateInitialPreview();
       $("results").hidden = true;
       $("analysis").hidden = true;
     });
   });
+  $("preset").addEventListener("change", updateInitialPreview);
+  updateInitialPreview();
+
   $("simulate-btn").addEventListener("click", () => {
     run();
     if (!$("results").hidden) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
