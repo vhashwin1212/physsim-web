@@ -46,7 +46,7 @@
     try {
       const [{ mount }, response] = await Promise.all([
         import("../uxpilot/logo%20reveal/effect.js"),
-        fetch("../uxpilot/logo%20reveal/settings.json")
+        fetch("uxpilot/logo%20reveal/settings.json")
       ]);
       if (!response.ok) throw new Error("Logo settings could not be loaded");
       const config = await response.json();
@@ -106,7 +106,7 @@
       try {
         const [{ mount }, response] = await Promise.all([
           import("../uxpilot/carousel/effect.js"),
-          fetch("../uxpilot/carousel/settings.json")
+          fetch("uxpilot/carousel/settings.json")
         ]);
         if (!response.ok) throw new Error("Carousel settings could not be loaded");
         const config = await response.json();
