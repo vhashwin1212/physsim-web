@@ -20,7 +20,11 @@
       $("status").innerHTML = `<p class="bad">Enter valid positive values for L, g, angle and time, and a non-negative damping value.</p>`;
       return;
     }
-    // Reveal result panels only after a valid simulation is requested.\n    $("results").hidden = false;\n    $("analysis").hidden = false;\n\n    const th0 = th0Deg * Math.PI / 180;
+    // Reveal result panels only after a valid simulation is requested.
+    $("results").hidden = false;
+    $("analysis").hidden = false;
+
+    const th0 = th0Deg * Math.PI / 180;
     const { t, theta, omega } = P.simulatePendulum(L, g, th0, b, tEnd);
     const E = P.energyPerKg(L, g, theta, omega);
     const Tm = P.measurePeriod(t, theta);
