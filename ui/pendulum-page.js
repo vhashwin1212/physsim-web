@@ -27,16 +27,16 @@
   let logoMount = null;
 
   async function pendulumSnapshot(angle, time, speed) {
-    const cx = 120, cy = 34, radius = 76;
+    const cx = 120, cy = 42, radius = 184;
     const x = cx + radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 240 190">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 240 300">
       <defs>
         <linearGradient id="rope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
         <radialGradient id="bob"><stop stop-color="#fff1b8"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient>
         <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
-      <rect width="240" height="190" fill="#0B1120"/>
-      <path d="M${cx-16} ${cy+radius} A${radius} ${radius} 0 0 0 ${cx+16} ${cy+radius}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>
+      <rect width="240" height="300" rx="8" fill="#0B1120"/>
+      <path d="M${cx-28} ${cy+radius} A${radius} ${radius} 0 0 0 ${cx+28} ${cy+radius}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>
       <path d="M${cx} ${cy} L${x} ${y}" stroke="url(#rope)" stroke-width="3.5" stroke-linecap="round"/>
       <circle cx="${cx}" cy="${cy}" r="5" fill="#e2e8f0"/>
       <circle cx="${x}" cy="${y}" r="18" fill="#f59e0b" opacity=".18" filter="url(#glow)"/>
@@ -50,7 +50,7 @@
       image.onerror = () => reject(new Error("Pendulum snapshot could not be rasterized"));
     });
     const canvas = document.createElement("canvas");
-    canvas.width = 480; canvas.height = 380;
+    canvas.width = 640; canvas.height = 800;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Canvas 2D is unavailable for carousel snapshots");
     context.drawImage(image, 0, 0);
@@ -67,7 +67,7 @@
       ]);
       if (!response.ok) throw new Error("Logo settings could not be loaded");
       const config = await response.json();
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 9 L75 70" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/><path d="M50 9 A39 39 0 0 1 86 63" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="4 4"/><circle cx="50" cy="9" r="5" fill="#E2E8F0"/><circle cx="75" cy="70" r="11" fill="#F59E0B" stroke="#fff" stroke-width="2"/></svg>';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 10 A39 39 0 0 1 88 49" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="3 4" opacity=".8"/><circle cx="50" cy="10" r="5" fill="#E2E8F0" stroke="#38BDF8" stroke-width="2"/><g class="pendulum-logo-arm"><path d="M50 10 L50 72" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="76" r="11" fill="#F59E0B" stroke="#FFF7ED" stroke-width="2"/><circle cx="46" cy="72" r="3" fill="#FFF7ED" opacity=".75"/></g></svg>';
       host.innerHTML = '<div class="logo-static-mark" aria-hidden="true">' + svg + '</div><div class="logo-effect-canvas" aria-hidden="true"></div>';
       const effectHost = host.querySelector(".logo-effect-canvas");
       config.settings = {
@@ -139,13 +139,14 @@
         if (!response.ok) throw new Error("Carousel settings could not be loaded");
         const config = await response.json();
         const assets = await assetsPromise;
+        // Keep the exported UX Pilot carousel geometry and motion intact.
+        // Only adapt its palette and content labels for PhysSim.
         config.settings = {
-          ...config.settings, title: "", caption: "",
-          captions: "", titles: "", eachTitle: false,
-          count: 16, path: "orbit", front: "bottom", motion: "hand", drag: true,
-          page: "#0B1120", ink: "#E2E8F0", blur: 12, depth: 24, focus: 0, haze: 0,
-          frontSize: 220, size: 60, tilt: 8, shape: "landscape",
-          showCaption: false, counter: false, speed: 0
+          ...config.settings,
+          page: "#0B1120",
+          ink: "#E2E8F0",
+          title: "Pendulum motion",
+          caption: "Simulation"
         };
         config.playback = { playing: false, timeSeconds: 0 };
         config.assets = assets;
