@@ -27,6 +27,15 @@
     check("Period vs series < 1 %", err < 1.0, `T=${T.toFixed(4)} s, series=${Ts.toFixed(4)} s, err=${err.toFixed(3)} %`);
   }
 
+  // Sign convention: positive theta is counter-clockwise from downward vertical.
+  {
+    const th0 = 20 * Math.PI / 180;
+    const { t, theta, omega } = P.simulatePendulum(1, P.G_EARTH, th0, 0, 0.2);
+    check("Positive release angle has restoring negative angular velocity", theta[0] > 0 && omega[100] < 0, `theta0=${theta[0].toFixed(3)}, omega(0.1s)=${omega[100].toFixed(3)}`);
+    const state = P.stateAtTime(t, theta, omega, 0.12345);
+    check("Arbitrary-time interpolation returns requested time", Math.abs(state.time - 0.12345) < 1e-12 && Number.isFinite(state.theta) && Number.isFinite(state.omega), `t=${state.time.toFixed(5)} s`);
+  }
+
   // Damping energy balance: E lost = ∫ b v² dt.
   {
     const L = 1.0, g = P.G_EARTH, th0 = 45 * Math.PI / 180, b = 0.35;
