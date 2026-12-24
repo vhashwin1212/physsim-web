@@ -456,7 +456,7 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
 .time-explorer-head p{margin:0;color:var(--muted);font-size:.78rem}
 .time-readout{padding:6px 9px;border:1px solid var(--border);border-radius:7px;background:var(--surface);font:700 .78rem "JetBrains Mono",monospace;color:var(--primary);white-space:nowrap}
 .time-carousel{display:flex;align-items:center;justify-content:center;gap:clamp(2px,1.2vw,14px);min-height:250px;padding:12px 0;perspective:900px;outline:none}
-.time-card{flex:1 1 0;min-width:0;max-width:220px;padding:9px 7px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;opacity:calc(1 - var(--depth)*.15);transform:translateZ(calc(var(--depth)*-65px)) scale(calc(1 - var(--depth)*.105)) rotateY(calc(var(--side)*-8deg));filter:blur(calc(var(--depth)*.65px));box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .35s,opacity .35s,filter .35s,border-color .35s}
+.time-card{flex:1 1 0;min-width:0;max-width:220px;padding:9px 7px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);cursor:pointer;opacity:calc(1 - var(--depth)*.15);box-shadow:0 8px 24px rgba(0,0,0,.12);transition:transform .35s,opacity .35s,filter .35s,border-color .35s}
 .time-card.is-front{flex:1.35 1 0;max-width:280px;opacity:1;filter:none;transform:translateZ(35px) scale(1.04);border-color:var(--primary);box-shadow:0 0 0 1px var(--primary-soft),0 13px 34px rgba(0,0,0,.2),0 0 22px var(--primary-soft)}
 .time-card-label{display:block;color:var(--primary);font:750 .72rem "JetBrains Mono",monospace}
 .time-card .pend-svg{height:145px}
