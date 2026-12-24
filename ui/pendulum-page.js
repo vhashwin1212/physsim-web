@@ -123,7 +123,21 @@
     C.renderTable("checks", ["Check", "Error", "Verdict"], rows);
   }
 
-  $("simulate-btn").addEventListener("click", () => {\n    run();\n    if (!$("results").hidden) $("results").scrollIntoView({ behavior: "smooth", block: "start" });\n  });
+  // Any parameter edit invalidates previous output until Simulate is pressed again.
+  ["L", "g", "th", "b", "tend", "preset"].forEach((id) => {
+    $(id).addEventListener("input", () => {
+      $("results").hidden = true;
+      $("analysis").hidden = true;
+    });
+    $(id).addEventListener("change", () => {
+      $("results").hidden = true;
+      $("analysis").hidden = true;
+    });
+  });
+  $("simulate-btn").addEventListener("click", () => {
+    run();
+    if (!$("results").hidden) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 
   // Match the original PhysSim analysis workspace: five named tabs.
   const tabGroups = {
