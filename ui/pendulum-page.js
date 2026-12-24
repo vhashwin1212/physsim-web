@@ -26,18 +26,31 @@
   let carouselMount = null;
   let logoMount = null;
 
-  function pendulumSnapshot(angle, time, speed) {
+  async function pendulumSnapshot(angle, time, speed) {
     const cx = 120, cy = 34, radius = 76;
     const x = cx + radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 190">
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="380" viewBox="0 0 240 190">
       <defs><linearGradient id="rope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient><radialGradient id="bob"><stop stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs>
-      <path d="M${cx-16} ${cy+radius} A${radius} ${radius} 0 0 0 ${cx+16} ${cy+radius}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 5" opacity=".55"/>
+      <rect width="240" height="190" fill="#0B1120"/>
+      <path d="M${cx-16} ${cy+radius} A${radius} ${radius} 0 0 0 ${cx+16} ${cy+radius}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>
       <path d="M${cx} ${cy} L${x} ${y}" stroke="url(#rope)" stroke-width="4" stroke-linecap="round"/>
       <circle cx="${cx}" cy="${cy}" r="7" fill="#e2e8f0"/><circle cx="${x}" cy="${y}" r="15" fill="url(#bob)" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
       <text x="120" y="158" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Arial">t = ${time.toFixed(2)} s</text>
       <text x="120" y="176" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Arial">θ ${(angle*180/Math.PI).toFixed(1)}° · v ${speed.toFixed(2)} m/s</text>
     </svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    // The exported carousel accepts raster image assets; rasterize each SVG frame.
+    const image = new Image();
+    image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await new Promise((resolve, reject) => {
+      image.onload = resolve;
+      image.onerror = () => reject(new Error("Pendulum snapshot could not be rasterized"));
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = 480; canvas.height = 380;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas 2D is unavailable for carousel snapshots");
+    context.drawImage(image, 0, 0);
+    return canvas.toDataURL("image/png");
   }
 
   async function mountPendulumLogo() {
@@ -76,7 +89,7 @@
     }
     const slider = $("time-index"), exact = $("time-exact");
     const samples = Array.from({ length: 16 }, (_, n) => Math.round(n * (t.length - 1) / 15));
-    const assets = samples.map((i) => ({ slot: "pictures", use: "image", data: pendulumSnapshot(theta[i], t[i], L * omega[i]) }));
+    const assetsPromise = Promise.all(samples.map(async (i) => ({ slot: "pictures", use: "image", data: await pendulumSnapshot(theta[i], t[i], L * omega[i]) })));
     const labels = samples.map((i) => t[i].toFixed(2) + " s");
     slider.max = String(t.length - 1);
     exact.max = String(t[t.length - 1]);
