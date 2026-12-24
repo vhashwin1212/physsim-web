@@ -28,7 +28,7 @@
 
   async function pendulumSnapshot(angle, time, speed) {
     const cx = 120, cy = 42, radius = 184;
-    const x = cx - radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
+    const x = cx + radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 240 300">
       <defs>
         <marker id="velocityArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#34d399"/></marker>
@@ -42,7 +42,7 @@
       <circle cx="${cx}" cy="${cy}" r="5" fill="#e2e8f0"/>
       <circle cx="${x}" cy="${y}" r="18" fill="#f59e0b" opacity=".18" filter="url(#glow)"/>
       <circle cx="${x}" cy="${y}" r="13" fill="url(#bob)" stroke="#fff7ed" stroke-width="1.5"/>
-      ${Math.abs(speed) > 0.005 ? `<line x1="${x}" y1="${y}" x2="${x - 42 * Math.sign(speed) * Math.cos(angle)}" y2="${y + 42 * Math.sign(speed) * Math.sin(angle)}" stroke="#34d399" stroke-width="3" stroke-linecap="round" marker-end="url(#velocityArrow)"/>` : ""}
+      ${Math.abs(speed) > 0.005 ? `<line x1="${x}" y1="${y}" x2="${x + 42 * Math.sign(speed) * Math.cos(angle)}" y2="${y - 42 * Math.sign(speed) * Math.sin(angle)}" stroke="#34d399" stroke-width="3" stroke-linecap="round" marker-end="url(#velocityArrow)"/>` : ""}
       <rect x="10" y="258" width="220" height="32" rx="8" fill="#111827" stroke="#334155"/>
       <text x="120" y="271" text-anchor="middle" fill="#E2E8F0" font-size="9" font-family="Arial">Speed: ${Math.abs(speed).toFixed(3)} m/s</text>
       <text x="120" y="283" text-anchor="middle" fill="#34d399" font-size="9" font-family="Arial">${Math.abs(speed) <= 0.005 ? "Direction: instantaneously at rest" : `Direction: ${speed > 0 ? "+θ (counter-clockwise)" : "−θ (clockwise)"}`}</text>
@@ -133,13 +133,13 @@
       const alpha = -(g / L) * Math.sin(state.theta) - damping * state.omega;
       const speed = Math.abs(velocity);
       const direction = Math.abs(state.omega) <= 0.005 ? "At a turning point · instantaneously at rest" : (state.omega > 0 ? "Moving counter-clockwise" : "Moving clockwise");
-      const x = 160 - 190 * Math.sin(state.theta), y = 34 + 190 * Math.cos(state.theta);
+      const x = 160 + 190 * Math.sin(state.theta), y = 34 + 190 * Math.cos(state.theta);
       const arrowScale = Math.min(48, 13 + speed * 15), sign = Math.sign(state.omega);
-      const vx = -sign * Math.cos(state.theta), vy = sign * Math.sin(state.theta);
+      const vx = sign * Math.cos(state.theta), vy = -sign * Math.sin(state.theta);
       const ke = 0.5 * speed * speed, pe = g * L * (1 - Math.cos(state.theta));
       $("instant-pendulum-svg").innerHTML =
         '<defs><marker id="instantVelocityArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#35E59A"/></marker></defs>' +
-        '<path d="M135 224 A190 190 0 0 0 185 224" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 6"/>' +
+        '<path d="M0 34 A190 190 0 0 1 320 34" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 6"/>' +
         '<line x1="160" y1="34" x2="160" y2="232" stroke="#64748b" stroke-dasharray="4 5" opacity=".7"/>' +
         '<line x1="160" y1="34" x2="' + x + '" y2="' + y + '" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>' +
         '<circle cx="160" cy="34" r="7" fill="#e2e8f0"/><circle cx="' + x + '" cy="' + y + '" r="23" fill="#f59e0b" opacity=".18"/>' +
