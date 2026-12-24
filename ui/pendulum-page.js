@@ -37,12 +37,14 @@
         <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
       <rect width="240" height="300" rx="8" fill="#0B1120"/>
+      <text x="120" y="18" text-anchor="middle" fill="#E2E8F0" font-size="9" font-family="Arial">t = ${time.toFixed(3)} s</text>
       <path d="M${cx-28} ${cy+radius} A${radius} ${radius} 0 0 0 ${cx+28} ${cy+radius}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>
       <path d="M${cx} ${cy} L${x} ${y}" stroke="url(#rope)" stroke-width="3.5" stroke-linecap="round"/>
       <circle cx="${cx}" cy="${cy}" r="5" fill="#e2e8f0"/>
       <circle cx="${x}" cy="${y}" r="18" fill="#f59e0b" opacity=".18" filter="url(#glow)"/>
       <circle cx="${x}" cy="${y}" r="13" fill="url(#bob)" stroke="#fff7ed" stroke-width="1.5"/>
       ${Math.abs(speed) > 0.005 ? `<line x1="${x}" y1="${y}" x2="${x + 42 * Math.sign(speed) * Math.cos(angle)}" y2="${y - 42 * Math.sign(speed) * Math.sin(angle)}" stroke="#34d399" stroke-width="3" stroke-linecap="round" marker-end="url(#velocityArrow)"/>` : ""}
+      <text x="120" y="245" text-anchor="middle" fill="#7dd3fc" font-size="9" font-family="Arial">θ = ${(angle * 180 / Math.PI).toFixed(2)}°</text>
       <rect x="10" y="258" width="220" height="32" rx="8" fill="#111827" stroke="#334155"/>
       <text x="120" y="271" text-anchor="middle" fill="#E2E8F0" font-size="9" font-family="Arial">Speed: ${Math.abs(speed).toFixed(3)} m/s</text>
       <text x="120" y="283" text-anchor="middle" fill="#34d399" font-size="9" font-family="Arial">${Math.abs(speed) <= 0.005 ? "Direction: instantaneously at rest" : `Direction: ${speed > 0 ? "+θ (counter-clockwise)" : "−θ (clockwise)"}`}</text>
