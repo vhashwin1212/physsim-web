@@ -189,10 +189,6 @@
             console.error("Could not refresh the selected carousel frame:", error);
           } finally {
             carouselUpdating = false;
-            if (pendingCarouselState && carouselMount) {
-              // A selection may arrive while the previous update is finishing.
-              select(pendingCarouselState.time);
-            }
           }
         })();
       }
