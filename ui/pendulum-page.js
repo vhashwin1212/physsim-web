@@ -129,7 +129,7 @@
     const labels = samples.map((i) => t[i].toFixed(2) + " s");
     slider.max = String(t[t.length - 1]);
     exact.max = String(t[t.length - 1]);
-    let current = 0, carouselAssets = [], carouselSettings = null;
+    let current = 0, carouselAssets = [], carouselSettings = null, pendingCarouselState = null, carouselUpdating = false;
     function select(time) {
       current = Math.max(0, Math.min(t[t.length - 1], Number(time) || 0));
       const state = P.stateAtTime(t, theta, omega, current);
@@ -168,25 +168,33 @@
         frame = i;
       }
       if (carouselMount) carouselMount.show({ card: frame });
-      // Refresh the active carousel card with the exact selected RK4 state.
-      // Throttle updates while scrubbing so the exported WebGL effect stays responsive.
-      const updateToken = ++explorerDynamicToken;
-      if (explorerDynamicTimer) clearTimeout(explorerDynamicTimer);
-      if (carouselMount && carouselSettings && carouselAssets.length) {
-        explorerDynamicTimer = setTimeout(async () => {
+      // Keep only the newest requested state while an image/card update is in flight.
+      // This is a throttle queue, not a debounce: playback must keep advancing.
+      pendingCarouselState = { frame, theta: state.theta, time: current, velocity };
+      if (carouselMount && carouselSettings && carouselAssets.length && !carouselUpdating) {
+        carouselUpdating = true;
+        (async () => {
           try {
-            const image = await pendulumSnapshot(state.theta, current, velocity);
-            if (updateToken !== explorerDynamicToken) return;
-            const nextAssets = carouselAssets.slice();
-            nextAssets[frame] = { slot: "pictures", use: "image", data: image };
-            await carouselMount.update({ settings: carouselSettings, assets: nextAssets });
-            if (updateToken !== explorerDynamicToken) return;
-            carouselAssets = nextAssets;
-            carouselMount.show({ card: frame });
+            while (pendingCarouselState && carouselMount) {
+              const selected = pendingCarouselState;
+              pendingCarouselState = null;
+              const image = await pendulumSnapshot(selected.theta, selected.time, selected.velocity);
+              const nextAssets = carouselAssets.slice();
+              nextAssets[selected.frame] = { slot: "pictures", use: "image", data: image };
+              await carouselMount.update({ settings: carouselSettings, assets: nextAssets });
+              carouselAssets = nextAssets;
+              carouselMount.show({ card: selected.frame });
+            }
           } catch (error) {
             console.error("Could not refresh the selected carousel frame:", error);
+          } finally {
+            carouselUpdating = false;
+            if (pendingCarouselState && carouselMount) {
+              // A selection may arrive while the previous update is finishing.
+              select(pendingCarouselState.time);
+            }
           }
-        }, 180);
+        })();
       }
     }
     slider.oninput = () => select(Number(slider.value));
