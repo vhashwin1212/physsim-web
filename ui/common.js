@@ -13,7 +13,10 @@
     document.documentElement.dataset.theme = theme;
     const button = $("theme-toggle");
     if (button) {
-      button.innerHTML = theme === "dark" ? "☀️ <span>Light mode</span>" : "🌙 <span>Dark mode</span>";
+      const label = button.querySelector(".theme-toggle-text");
+      if (label) label.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+      else button.innerHTML = theme === "dark" ? "☀️ <span>Light mode</span>" : "🌙 <span>Dark mode</span>";
+      button.setAttribute("aria-checked", String(theme === "dark"));
       button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
     }
     try { localStorage.setItem("physsim-theme", theme); } catch (_) {}
