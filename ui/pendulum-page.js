@@ -255,5 +255,4 @@
   document.querySelectorAll("details").forEach((section) => section.addEventListener("toggle", () => {
     if (section.open && window.Plotly) section.querySelectorAll(".plot").forEach((plot) => { if (plot.data) Plotly.Plots.resize(plot); });
   }));
-  run();
 })();
