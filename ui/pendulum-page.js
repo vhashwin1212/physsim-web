@@ -20,7 +20,7 @@
       $("status").innerHTML = `<p class="bad">Enter valid positive values for L, g, angle and time, and a non-negative damping value.</p>`;
       return;
     }
-    const th0 = th0Deg * Math.PI / 180;
+    // Reveal result panels only after a valid simulation is requested.\n    $("results").hidden = false;\n    $("analysis").hidden = false;\n\n    const th0 = th0Deg * Math.PI / 180;
     const { t, theta, omega } = P.simulatePendulum(L, g, th0, b, tEnd);
     const E = P.energyPerKg(L, g, theta, omega);
     const Tm = P.measurePeriod(t, theta);
@@ -123,7 +123,7 @@
     C.renderTable("checks", ["Check", "Error", "Verdict"], rows);
   }
 
-  C.onInputs(["L", "g", "th", "b", "tend"], run);
+  $("simulate-btn").addEventListener("click", () => {\n    run();\n    if (!$("results").hidden) $("results").scrollIntoView({ behavior: "smooth", block: "start" });\n  });
 
   // Match the original PhysSim analysis workspace: five named tabs.
   const tabGroups = {
