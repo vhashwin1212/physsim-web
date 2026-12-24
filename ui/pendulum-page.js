@@ -51,7 +51,7 @@
         const i = Math.max(0, Math.min(t.length - 1, current + offset * 250));
         const angle = (theta[i] * 180 / Math.PI).toFixed(1);
         const speed = (L * omega[i]).toFixed(3);
-        return `<button type="button" class="time-card ${offset === 0 ? "is-front" : ""}" data-index="${i}" style="--depth:${Math.abs(offset)};--side:${offset}">
+        return `<button type="button" class="time-card ${offset === 0 ? "is-front" : ""}" data-index="${i}" style="${offset === 0 ? "" : `transform:translateZ(${-Math.abs(offset) * 65}px) scale(${1 - Math.abs(offset) * .105}) rotateY(${offset * -8}deg);opacity:${1 - Math.abs(offset) * .15};filter:blur(${Math.abs(offset) * .65}px)`}">
           <span class="time-card-label">${t[i].toFixed(2)} s</span>
           <svg id="time-pend-${offset + 2}" class="pend-svg" viewBox="-2 -2 4 3"></svg>
           <span class="time-card-data">θ ${angle}° · v ${speed} m/s</span>
