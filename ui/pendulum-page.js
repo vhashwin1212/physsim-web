@@ -28,7 +28,7 @@
 
   async function pendulumSnapshot(angle, time, speed) {
     const cx = 120, cy = 42, radius = 184;
-    const x = cx + radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
+    const x = cx - radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 240 300">
       <defs>
         <marker id="velocityArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#34d399"/></marker>
@@ -42,10 +42,10 @@
       <circle cx="${cx}" cy="${cy}" r="5" fill="#e2e8f0"/>
       <circle cx="${x}" cy="${y}" r="18" fill="#f59e0b" opacity=".18" filter="url(#glow)"/>
       <circle cx="${x}" cy="${y}" r="13" fill="url(#bob)" stroke="#fff7ed" stroke-width="1.5"/>
-      ${Math.abs(speed) > 0.005 ? `<line x1="${x}" y1="${y}" x2="${x + 42 * Math.sign(speed) * Math.cos(angle)}" y2="${y - 42 * Math.sign(speed) * Math.sin(angle)}" stroke="#34d399" stroke-width="3" stroke-linecap="round" marker-end="url(#velocityArrow)"/>` : ""}
+      ${Math.abs(speed) > 0.005 ? `<line x1="${x}" y1="${y}" x2="${x - 42 * Math.sign(speed) * Math.cos(angle)}" y2="${y + 42 * Math.sign(speed) * Math.sin(angle)}" stroke="#34d399" stroke-width="3" stroke-linecap="round" marker-end="url(#velocityArrow)"/>` : ""}
       <rect x="10" y="258" width="220" height="32" rx="8" fill="#111827" stroke="#334155"/>
       <text x="120" y="271" text-anchor="middle" fill="#E2E8F0" font-size="9" font-family="Arial">Speed: ${Math.abs(speed).toFixed(3)} m/s</text>
-      <text x="120" y="283" text-anchor="middle" fill="#34d399" font-size="9" font-family="Arial">${Math.abs(speed) <= 0.005 ? "Direction: instantaneously at rest" : `Direction: ${speed > 0 ? "+θ (increasing angle)" : "−θ (decreasing angle)"}`}</text>
+      <text x="120" y="283" text-anchor="middle" fill="#34d399" font-size="9" font-family="Arial">${Math.abs(speed) <= 0.005 ? "Direction: instantaneously at rest" : `Direction: ${speed > 0 ? "+θ (counter-clockwise)" : "−θ (clockwise)"}`}</text>
     </svg>`;
     // The exported carousel accepts raster image assets; rasterize each SVG frame.
     const image = new Image();
@@ -97,9 +97,23 @@
       root.id = "time-explorer";
       root.className = "time-explorer";
       root.innerHTML = `
-        <div class="time-explorer-head"><div><span class="section-kicker">UX PILOT · 3D CAROUSEL</span><h3>Pendulum through time</h3><p>Each frame is generated from the numerical trajectory calculated by the RK4 solver.</p></div><span class="time-readout" id="time-readout">0.000 s</span></div>
-        <div class="uxp-carousel-host" id="uxp-carousel-host" aria-label="Three-dimensional pendulum time carousel"></div>
-        <div class="time-controls"><label class="time-slider-label" for="time-index">TIME <input id="time-index" type="range" min="0" max="1" value="0"></label><input id="time-exact" type="number" min="0" step="0.001" value="0" aria-label="Exact time in seconds"><button type="button" id="time-play" class="time-play">▶ Play</button></div>
+        <div class="time-explorer-head"><div><span class="section-kicker">UX PILOT · 3D CAROUSEL</span><h3>Pendulum through time</h3><p>Select any instant to inspect its exact position, velocity, acceleration and energy.</p></div><span class="time-readout" id="time-readout">0.000 s</span></div>
+
+        <div class="instant-state-layout">
+          <div class="instant-visual"><div class="instant-visual-heading">LIVE POSITION &amp; VELOCITY</div><svg id="instant-pendulum-svg" viewBox="0 0 320 290" role="img" aria-label="Pendulum position and velocity at selected time"></svg><p id="instant-direction" class="instant-direction">At a turning point · instantaneously at rest</p></div>
+          <div class="instant-metrics">
+            <div><span>Angular displacement θ</span><strong id="instant-angle">—</strong></div>
+            <div><span>Angular velocity ω</span><strong id="instant-omega">—</strong></div>
+            <div><span>Tangential speed |v|</span><strong id="instant-speed">—</strong></div>
+            <div><span>Angular acceleration α</span><strong id="instant-alpha">—</strong></div>
+            <div><span>Kinetic energy / kg</span><strong id="instant-ke">—</strong></div>
+            <div><span>Potential energy / kg</span><strong id="instant-pe">—</strong></div>
+            <div class="instant-total"><span>Total energy / kg</span><strong id="instant-energy">—</strong></div>
+          </div>
+        </div>
+        <div class="carousel-divider"><span>TRAJECTORY OVERVIEW</span><small>Choose a representative point; the live state above follows the exact selected time.</small></div>
+        <div class="uxp-carousel-host" id="uxp-carousel-host" aria-label="Three-dimensional pendulum trajectory carousel"></div>
+        <div class="time-controls"><label class="time-slider-label" for="time-index">SELECT TIME (s) <input id="time-index" type="range" min="0" max="1" step="0.001" value="0"></label><input id="time-exact" type="number" min="0" step="0.001" value="0" aria-label="Exact time in seconds"><button type="button" id="time-play" class="time-play">▶ Play</button></div>
         <p class="time-caption" id="time-caption" aria-live="polite">Initial release · zero angular velocity</p>`;
       panel.insertBefore(root, panel.firstChild);
     }
@@ -107,32 +121,56 @@
     const samples = Array.from({ length: 16 }, (_, n) => Math.round(n * (t.length - 1) / 15));
     const assetsPromise = Promise.all(samples.map(async (i) => ({ slot: "pictures", use: "image", data: await pendulumSnapshot(theta[i], t[i], L * omega[i]) })));
     const labels = samples.map((i) => t[i].toFixed(2) + " s");
-    slider.max = String(t.length - 1);
+    slider.max = String(t[t.length - 1]);
     exact.max = String(t[t.length - 1]);
     let current = 0, playTimer = null;
-    function select(index) {
-      current = Math.max(0, Math.min(t.length - 1, Math.round(index)));
+    function select(time) {
+      current = Math.max(0, Math.min(t[t.length - 1], Number(time) || 0));
+      const state = P.stateAtTime(t, theta, omega, current);
       slider.value = String(current);
-      exact.value = t[current].toFixed(3);
-      $("time-readout").textContent = t[current].toFixed(3) + " s";
-      const velocity = L * omega[current];
-      const direction = Math.abs(velocity) <= 0.005 ? "instantaneously at rest" : (velocity > 0 ? "toward +θ (increasing angle)" : "toward −θ (decreasing angle)");
-      $("time-caption").textContent = "t = " + t[current].toFixed(3) + " s · angle " + (theta[current] * 180 / Math.PI).toFixed(2) + "° · speed " + Math.abs(velocity).toFixed(3) + " m/s · " + direction;
+      exact.value = current.toFixed(3);
+      const velocity = L * state.omega;
+      const alpha = -(g / L) * Math.sin(state.theta) - damping * state.omega;
+      const speed = Math.abs(velocity);
+      const direction = Math.abs(state.omega) <= 0.005 ? "At a turning point · instantaneously at rest" : (state.omega > 0 ? "Moving counter-clockwise" : "Moving clockwise");
+      const x = 160 - 190 * Math.sin(state.theta), y = 34 + 190 * Math.cos(state.theta);
+      const arrowScale = Math.min(48, 13 + speed * 15), sign = Math.sign(state.omega);
+      const vx = -sign * Math.cos(state.theta), vy = sign * Math.sin(state.theta);
+      const ke = 0.5 * speed * speed, pe = g * L * (1 - Math.cos(state.theta));
+      $("instant-pendulum-svg").innerHTML =
+        '<defs><marker id="instantVelocityArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#35E59A"/></marker></defs>' +
+        '<path d="M135 224 A190 190 0 0 0 185 224" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="5 6"/>' +
+        '<line x1="160" y1="34" x2="160" y2="232" stroke="#64748b" stroke-dasharray="4 5" opacity=".7"/>' +
+        '<line x1="160" y1="34" x2="' + x + '" y2="' + y + '" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="160" cy="34" r="7" fill="#e2e8f0"/><circle cx="' + x + '" cy="' + y + '" r="23" fill="#f59e0b" opacity=".18"/>' +
+        '<circle cx="' + x + '" cy="' + y + '" r="16" fill="#fbbf24" stroke="#fff7ed" stroke-width="2"/>' +
+        (speed > 0.005 ? '<line x1="' + x + '" y1="' + y + '" x2="' + (x + vx * arrowScale) + '" y2="' + (y + vy * arrowScale) + '" stroke="#35E59A" stroke-width="4" stroke-linecap="round" marker-end="url(#instantVelocityArrow)"/>' : '') +
+        '<text x="160" y="276" text-anchor="middle" fill="#E2E8F0" font-size="12">' + (state.theta * 180 / Math.PI).toFixed(2) + '°</text>';
+      $("instant-direction").textContent = direction;
+      $("instant-angle").textContent = (state.theta * 180 / Math.PI).toFixed(2) + "°";
+      $("instant-omega").textContent = state.omega.toFixed(4) + " rad/s";
+      $("instant-speed").textContent = speed.toFixed(4) + " m/s";
+      $("instant-alpha").textContent = alpha.toFixed(4) + " rad/s²";
+      $("instant-ke").textContent = ke.toFixed(4) + " J/kg";
+      $("instant-pe").textContent = pe.toFixed(4) + " J/kg";
+      $("instant-energy").textContent = (ke + pe).toFixed(4) + " J/kg";
+      $("time-readout").textContent = current.toFixed(3) + " s";
+      $("time-caption").textContent = "t = " + current.toFixed(3) + " s · θ = " + (state.theta * 180 / Math.PI).toFixed(2) + "° · speed = " + speed.toFixed(3) + " m/s · " + direction;
       if (carouselMount) {
-        const frame = Math.round(current / Math.max(1, t.length - 1) * (samples.length - 1));
+        const frame = Math.round(current / Math.max(P.DT, t[t.length - 1]) * (samples.length - 1));
         carouselMount.show({ card: frame });
       }
     }
     slider.oninput = () => select(Number(slider.value));
-    exact.onchange = () => select(Math.round(Number(exact.value) / P.DT));
+    exact.onchange = () => select(Number(exact.value));
     $("time-play").onclick = () => {
       if (playTimer) { clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play"; }
       else {
-        if (current >= t.length - 1) select(0);
+        if (current >= t[t.length - 1]) select(0);
         $("time-play").textContent = "Ⅱ Pause";
         playTimer = setInterval(() => {
-          if (current >= t.length - 1) { clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play"; return; }
-          select(current + 40);
+          if (current >= t[t.length - 1]) { clearInterval(playTimer); playTimer = null; $("time-play").textContent = "▶ Play"; return; }
+          select(Math.min(t[t.length - 1], current + 0.04));
         }, 40);
       }
     };
@@ -278,7 +316,7 @@
       errPeriod === null ? "not oscillating" : errPeriod.toFixed(4),
       errPeriod !== null && errPeriod < 1 ? "PASS" : (errPeriod === null ? "n/a" : "REVIEW")]);
     C.renderTable("checks", ["Check", "Error", "Verdict"], rows);
-    renderTimeExplorer(t, theta, omega, L);
+    renderTimeExplorer(t, theta, omega, L, g, b);
   }
 
   // Keep the initial-state preview live while hiding stale simulation results.
