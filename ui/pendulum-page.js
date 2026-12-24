@@ -29,14 +29,18 @@
   async function pendulumSnapshot(angle, time, speed) {
     const cx = 120, cy = 34, radius = 76;
     const x = cx + radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="380" viewBox="0 0 240 190">
-      <defs><linearGradient id="rope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient><radialGradient id="bob"><stop stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs>
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 240 190">
+      <defs>
+        <linearGradient id="rope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+        <radialGradient id="bob"><stop stop-color="#fff1b8"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
       <rect width="240" height="190" fill="#0B1120"/>
-      <path d="M${cx-16} ${cy+radius} A${radius} ${radius} 0 0 0 ${cx+16} ${cy+radius}" fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/>
-      <path d="M${cx} ${cy} L${x} ${y}" stroke="url(#rope)" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="${cx}" cy="${cy}" r="7" fill="#e2e8f0"/><circle cx="${x}" cy="${y}" r="15" fill="url(#bob)" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
-      <text x="120" y="158" fill="#e2e8f0" font-size="12" text-anchor="middle" font-family="Arial">t = ${time.toFixed(2)} s</text>
-      <text x="120" y="176" fill="#94a3b8" font-size="10" text-anchor="middle" font-family="Arial">θ ${(angle*180/Math.PI).toFixed(1)}° · v ${speed.toFixed(2)} m/s</text>
+      <path d="M${cx-16} ${cy+radius} A${radius} ${radius} 0 0 0 ${cx+16} ${cy+radius}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="3 4" opacity=".55"/>
+      <path d="M${cx} ${cy} L${x} ${y}" stroke="url(#rope)" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="${cx}" cy="${cy}" r="5" fill="#e2e8f0"/>
+      <circle cx="${x}" cy="${y}" r="18" fill="#f59e0b" opacity=".18" filter="url(#glow)"/>
+      <circle cx="${x}" cy="${y}" r="13" fill="url(#bob)" stroke="#fff7ed" stroke-width="1.5"/>
     </svg>`;
     // The exported carousel accepts raster image assets; rasterize each SVG frame.
     const image = new Image();
