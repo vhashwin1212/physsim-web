@@ -123,7 +123,7 @@
     const labels = samples.map((i) => t[i].toFixed(2) + " s");
     slider.max = String(t[t.length - 1]);
     exact.max = String(t[t.length - 1]);
-    let current = 0, playTimer = null;
+    let current = 0, playTimer = null, carouselAssets = [], carouselSettings = null, dynamicUpdateTimer = null, dynamicUpdateToken = 0;
     function select(time) {
       current = Math.max(0, Math.min(t[t.length - 1], Number(time) || 0));
       const state = P.stateAtTime(t, theta, omega, current);
@@ -156,9 +156,24 @@
       $("instant-energy").textContent = (ke + pe).toFixed(4) + " J/kg";
       $("time-readout").textContent = current.toFixed(3) + " s";
       $("time-caption").textContent = "t = " + current.toFixed(3) + " s · θ = " + (state.theta * 180 / Math.PI).toFixed(2) + "° · speed = " + speed.toFixed(3) + " m/s · " + direction;
-      if (carouselMount) {
-        const frame = Math.round(current / Math.max(P.DT, t[t.length - 1]) * (samples.length - 1));
-        carouselMount.show({ card: frame });
+      const frame = Math.round(current / Math.max(P.DT, t[t.length - 1]) * (samples.length - 1));
+      if (carouselMount) carouselMount.show({ card: frame });
+      // Refresh the active carousel card with the exact selected RK4 state.
+      // Throttle updates while scrubbing so the exported WebGL effect stays responsive.
+      const updateToken = ++dynamicUpdateToken;
+      if (dynamicUpdateTimer) clearTimeout(dynamicUpdateTimer);
+      if (carouselMount && carouselSettings && carouselAssets.length) {
+        dynamicUpdateTimer = setTimeout(async () => {
+          try {
+            const image = await pendulumSnapshot(state.theta, current, velocity);
+            if (updateToken !== dynamicUpdateToken) return;
+            carouselAssets[frame] = { slot: "pictures", use: "image", data: image };
+            await carouselMount.update({ settings: carouselSettings, assets: carouselAssets });
+            if (updateToken === dynamicUpdateToken) carouselMount.show({ card: frame });
+          } catch (error) {
+            console.warn("Could not refresh the selected carousel frame:", error);
+          }
+        }, 120);
       }
     }
     slider.oninput = () => select(Number(slider.value));
@@ -184,6 +199,7 @@
         if (!response.ok) throw new Error("Carousel settings could not be loaded");
         const config = await response.json();
         const assets = await assetsPromise;
+        carouselAssets = assets;
         // Keep the exported UX Pilot carousel geometry and motion intact.
         // Only adapt its palette and content labels for PhysSim.
         config.settings = {
@@ -193,6 +209,7 @@
           title: "Pendulum motion",
           caption: "Simulation"
         };
+        carouselSettings = config.settings;
         config.playback = { playing: false, timeSeconds: 0 };
         config.assets = assets;
         if (carouselMount) await carouselMount.update({ settings: config.settings, assets });
