@@ -106,14 +106,15 @@
   // Draw a pendulum in an SVG element. th in radians, omega in rad/s.
   function drawPendulum(svgId, L, th, omega, label) {
     const svg = $(svgId);
-    const x = L * Math.sin(th), y = -L * Math.cos(th);
+    // Positive theta is counter-clockwise: the bob moves left of vertical.
+    const x = -L * Math.sin(th), y = -L * Math.cos(th);
     const v = L * omega;
     const len = 0.6 * L * Math.min(Math.abs(v) / 2, 1) * Math.sign(v || 1);
-    const tipX = x + len * Math.cos(th), tipY = y + len * Math.sin(th);
+    const tipX = x - len * Math.cos(th), tipY = y + len * Math.sin(th);
     const arcR = 0.3 * L;
-    const arcX = arcR * Math.sin(th), arcY = -arcR * Math.cos(th);
-    const sweep = th >= 0 ? 1 : 0;
-    const midX = arcR * Math.sin(th / 2) * 1.65;
+    const arcX = -arcR * Math.sin(th), arcY = -arcR * Math.cos(th);
+    const sweep = th >= 0 ? 0 : 1;
+    const midX = -arcR * Math.sin(th / 2) * 1.65;
     const midY = -arcR * Math.cos(th / 2) * 1.65;
     svg.innerHTML = `
       <line x1="0" y1="0" x2="0" y2="${-1.15 * L}" stroke="var(--border)" stroke-width="0.018" stroke-dasharray="0.06 0.05"/>
