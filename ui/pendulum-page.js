@@ -31,6 +31,7 @@
     const x = cx + radius * Math.sin(angle), y = cy + radius * Math.cos(angle);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 240 300">
       <defs>
+        <marker id="velocityArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#34d399"/></marker>
         <linearGradient id="rope" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7dd3fc"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
         <radialGradient id="bob"><stop stop-color="#fff1b8"/><stop offset=".55" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient>
         <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -41,6 +42,10 @@
       <circle cx="${cx}" cy="${cy}" r="5" fill="#e2e8f0"/>
       <circle cx="${x}" cy="${y}" r="18" fill="#f59e0b" opacity=".18" filter="url(#glow)"/>
       <circle cx="${x}" cy="${y}" r="13" fill="url(#bob)" stroke="#fff7ed" stroke-width="1.5"/>
+      ${Math.abs(speed) > 0.005 ? `<line x1="${x}" y1="${y}" x2="${x + 42 * Math.sign(speed) * Math.cos(angle)}" y2="${y - 42 * Math.sign(speed) * Math.sin(angle)}" stroke="#34d399" stroke-width="3" stroke-linecap="round" marker-end="url(#velocityArrow)"/>` : ""}
+      <rect x="10" y="258" width="220" height="32" rx="8" fill="#111827" stroke="#334155"/>
+      <text x="120" y="271" text-anchor="middle" fill="#E2E8F0" font-size="9" font-family="Arial">Speed: ${Math.abs(speed).toFixed(3)} m/s</text>
+      <text x="120" y="283" text-anchor="middle" fill="#34d399" font-size="9" font-family="Arial">${Math.abs(speed) <= 0.005 ? "Direction: instantaneously at rest" : `Direction: ${speed > 0 ? "+θ (increasing angle)" : "−θ (decreasing angle)"}`}</text>
     </svg>`;
     // The exported carousel accepts raster image assets; rasterize each SVG frame.
     const image = new Image();
@@ -110,7 +115,9 @@
       slider.value = String(current);
       exact.value = t[current].toFixed(3);
       $("time-readout").textContent = t[current].toFixed(3) + " s";
-      $("time-caption").textContent = "t = " + t[current].toFixed(3) + " s · angle " + (theta[current] * 180 / Math.PI).toFixed(2) + "° · angular velocity " + omega[current].toFixed(3) + " rad/s";
+      const velocity = L * omega[current];
+      const direction = Math.abs(velocity) <= 0.005 ? "instantaneously at rest" : (velocity > 0 ? "toward +θ (increasing angle)" : "toward −θ (decreasing angle)");
+      $("time-caption").textContent = "t = " + t[current].toFixed(3) + " s · angle " + (theta[current] * 180 / Math.PI).toFixed(2) + "° · speed " + Math.abs(velocity).toFixed(3) + " m/s · " + direction;
       if (carouselMount) {
         const frame = Math.round(current / Math.max(1, t.length - 1) * (samples.length - 1));
         carouselMount.show({ card: frame });
