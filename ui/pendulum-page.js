@@ -347,7 +347,10 @@
       });
       analysisModeMount = await mount(host, config);
       const nativeTabs = document.querySelector(".analysis-tabs");
-      if (nativeTabs) nativeTabs.hidden = true;
+      if (nativeTabs) {
+        nativeTabs.hidden = true;
+        nativeTabs.classList.add("uxp-fallback-hidden");
+      }
     } catch (error) {
       console.error("UX Pilot analysis mode switch could not mount; using the native tabs:", error);
     }

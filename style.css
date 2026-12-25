@@ -556,21 +556,25 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
 
 /* Original UX Pilot pixel controls — cropped to their native preview canvas size. */
 .uxp-mode-window,.uxp-slider-window,.uxp-ship-window{position:relative;overflow:hidden;margin:8px auto 12px;width:min(100%,407px);isolation:isolate}
-.uxp-mode-window{height:58px}
+.uxp-mode-window{height:58px;border-radius:14px;border:1px solid var(--border);background:var(--surface)}
 .uxp-mode-host{position:relative;top:-71px;width:100%;height:200px;min-width:260px}
+.uxp-mode-host>div{background:transparent!important}
 .uxp-slider-window{height:62px;margin:5px 0 0;width:min(100%,407px)}
 .uxp-slider-host{position:relative;top:-69px;width:100%;height:200px;min-width:260px}
 .uxp-ship-window{height:72px;margin:14px 0 4px;width:min(100%,407px)}
 .uxp-ship-host{position:relative;top:-169px;width:100%;height:410px;min-width:260px}
 .uxp-mode-host>div,.uxp-slider-host>div,.uxp-ship-host>div{width:100%;height:100%}
-.theme-mode-window{margin:0 0 0 auto;width:min(100%,407px)}
-.analysis-mode-window{margin:12px 0 10px}
-.simulate-button.uxp-fallback-hidden,.theme-toggle.uxp-fallback-hidden{display:none!important}
+.theme-mode-window{margin:0 0 0 auto;width:min(100%,210px);height:48px;border-radius:999px;border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border));background:var(--surface);box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.theme-mode-window .uxp-mode-host{top:-76px;min-width:180px}
+.analysis-mode-window{margin:10px 0 14px;width:min(100%,440px);height:54px;border-radius:999px;border:1px solid color-mix(in srgb,var(--primary) 30%,var(--border));background:var(--surface)}
+.analysis-mode-window .uxp-mode-host{top:-73px}
+.simulate-button.uxp-fallback-hidden,.theme-toggle.uxp-fallback-hidden,.analysis-tabs.uxp-fallback-hidden{display:none!important}
 .control-field>.uxp-slider-window{margin-top:5px}
 .uxp-mode-window canvas,.uxp-slider-window canvas,.uxp-ship-window canvas{image-rendering:auto}
 @media(max-width:680px){
-  .theme-mode-window{margin-left:auto;margin-right:0;width:min(100%,360px)}
-  .uxp-mode-window{height:56px}
+  .theme-mode-window{margin-left:auto;margin-right:0;width:min(100%,190px);height:46px}
+  .theme-mode-window .uxp-mode-host{top:-77px}
+  .uxp-mode-window{height:52px}
   .uxp-slider-window{height:58px}
   .uxp-ship-window{height:68px}
   .uxp-mode-host,.uxp-slider-host{top:-72px}
