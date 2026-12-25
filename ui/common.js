@@ -111,6 +111,7 @@
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.duiTheme = theme;
     const button = $("theme-toggle");
     if (button) {
       const label = button.querySelector(".theme-toggle-text");
@@ -120,6 +121,7 @@
       button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
     }
     try { localStorage.setItem("physsim-theme", theme); } catch (_) {}
+    window.dispatchEvent(new CustomEvent("physim:themechange", { detail: { theme } }));
     if (themeModeMount && themeModeSettings) {
       themeModeSettings = { ...themeModeSettings, theme };
       themeModeMount.update({ settings: themeModeSettings }).catch((error) => console.warn("UX Pilot theme refresh failed:", error));
