@@ -13,6 +13,7 @@
   let themeModeMount = null;
   let themeModeSettings = null;
   const pixelSliderMounts = new Map();
+  const pixelSliderBindings = new Map();
   const PIXEL_LABELS = {
     L: "Length L (m)", g: "Gravity", th: "Initial angle", b: "Damping b (1/s)", tend: "Simulation duration (s)"
   };
@@ -67,12 +68,18 @@
     };
     const instance = await mount(host, config);
     pixelSliderMounts.set(id, instance);
-    host.addEventListener("uxp-effect:slider", (event) => {
-      const index = Math.max(0, Math.min(intervals, Math.round(Number(event.detail?.value) || 0)));
-      const value = min + index * step;
-      field.value = String(Number(value.toFixed(6)));
-      field.dispatchEvent(new Event("input", { bubbles: true }));
-    }, { once: true });
+    pixelSliderBindings.set(host.id, { field, min, step, intervals });
+    if (host.dataset.sliderEventBound !== "true") {
+      host.addEventListener("uxp-effect:slider", (event) => {
+        const binding = pixelSliderBindings.get(host.id);
+        if (!binding) return;
+        const index = Math.max(0, Math.min(binding.intervals, Math.round(Number(event.detail?.value) || 0)));
+        const value = binding.min + index * binding.step;
+        binding.field.value = String(Number(value.toFixed(6)));
+        binding.field.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      host.dataset.sliderEventBound = "true";
+    }
     host.closest(".uxp-slider-window")?.classList.add("uxp-mounted");
     const nativeRange = $(id + "-range");
     if (nativeRange) nativeRange.style.display = "none";
