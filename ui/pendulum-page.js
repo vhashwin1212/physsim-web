@@ -285,6 +285,66 @@
     })();
   }
 
+  let shipMount = null;
+  let analysisModeMount = null;
+  async function mountUxPilotShip() {
+    const host = $("uxp-ship-host");
+    const fallback = $("simulate-btn");
+    if (!host || shipMount) return;
+    try {
+      const [{ mount }, response] = await Promise.all([
+        import(new URL("uxpilot/controls/effect.js", document.baseURI).href),
+        fetch(new URL("uxpilot/controls/ship.json", document.baseURI))
+      ]);
+      if (!response.ok) throw new Error("Ship button settings could not be loaded");
+      const config = await response.json();
+      config.settings = {
+        ...config.settings, component: "ship", label: "Simulate",
+        theme: document.documentElement.dataset.theme || "dark",
+        colours: "custom", colour1: "#38BDF8", colour2: "#10B981", colour3: "#F59E0B"
+      };
+      host.addEventListener("uxp-effect:ship", () => {
+        run();
+        if (!$("results").hidden) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      shipMount = await mount(host, config);
+      if (fallback) fallback.classList.add("uxp-fallback-hidden");
+    } catch (error) {
+      console.error("UX Pilot Ship Button could not mount; using the native Simulate button:", error);
+    }
+  }
+
+  async function mountAnalysisModeSwitch() {
+    const host = $("analysis-mode-host");
+    if (!host || analysisModeMount || $("analysis").hidden) return;
+    const panels = ["tab-moments", "tab-energy", "tab-period", "tab-checks", "tab-equations"];
+    try {
+      const [{ mount }, response] = await Promise.all([
+        import(new URL("uxpilot/controls/effect.js", document.baseURI).href),
+        fetch(new URL("uxpilot/controls/mode.json", document.baseURI))
+      ]);
+      if (!response.ok) throw new Error("Analysis mode settings could not be loaded");
+      const config = await response.json();
+      config.settings = {
+        ...config.settings, component: "mode",
+        options: ["Moments", "Energy", "Period", "Checks", "Equations"],
+        value: 0, label: "Explore results",
+        theme: document.documentElement.dataset.theme || "dark",
+        colours: "custom", colour1: "#38BDF8", colour2: "#10B981", colour3: "#F59E0B"
+      };
+      host.addEventListener("uxp-effect:mode", (event) => {
+        const index = Math.max(0, Math.min(panels.length - 1, Number(event.detail?.index) || 0));
+        const tab = document.querySelector('.analysis-tab[data-panel="' + panels[index] + '"]');
+        tab?.click();
+      });
+      analysisModeMount = await mount(host, config);
+      const nativeTabs = document.querySelector(".analysis-tabs");
+      if (nativeTabs) nativeTabs.hidden = true;
+    } catch (error) {
+      console.error("UX Pilot analysis mode switch could not mount; using the native tabs:", error);
+    }
+  }
+
   function run() {
     const { L, g, th0Deg, b, tEnd } = readInputs();
     if (!(L > 0 && g > 0 && th0Deg > 0 && tEnd > 0 && b >= 0)) {
@@ -397,6 +457,7 @@
       errPeriod !== null && errPeriod < 1 ? "PASS" : (errPeriod === null ? "n/a" : "REVIEW")]);
     C.renderTable("checks", ["Check", "Error", "Verdict"], rows);
     renderTimeExplorer(t, theta, omega, L, g, b);
+    mountAnalysisModeSwitch();
   }
 
   // Keep the initial-state preview live while hiding stale simulation results.
@@ -415,6 +476,7 @@
   $("preset").addEventListener("change", updateInitialPreview);
   updateInitialPreview();
   mountPendulumLogo();
+  mountUxPilotShip();
 
   $("simulate-btn").addEventListener("click", () => {
     const button = $("simulate-btn");
