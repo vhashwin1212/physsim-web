@@ -468,7 +468,6 @@
       errPeriod !== null && errPeriod < 1 ? "PASS" : (errPeriod === null ? "n/a" : "REVIEW")]);
     C.renderTable("checks", ["Check", "Error", "Verdict"], rows);
     renderTimeExplorer(t, theta, omega, L, g, b);
-    mountAnalysisModeSwitch();
   }
 
   // Keep the initial-state preview live while hiding stale simulation results.
