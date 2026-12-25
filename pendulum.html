@@ -17,7 +17,7 @@
         <p class="sub">Explore nonlinear oscillations, viscous damping, energy exchange, and the dependence of period on starting angle.</p>
         <div class="page-meta"><span class="badge">Mechanics</span><span class="badge warm">Beginner</span><span class="badge">RK4 numerical model</span></div>
       </div>
-      <div class="theme-control"><span class="theme-label">APPEARANCE</span><button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch color theme"><span class="theme-toggle-track"><span class="theme-toggle-knob"></span></span><span class="theme-toggle-text">Light mode</span></button><div class="simulation-logo" aria-label="Pendulum simulation logo"><div id="logo-effect" class="logo-effect-host"></div><span>PENDULUM LAB</span></div></div>
+      <div class="theme-control"><span class="theme-label">APPEARANCE</span><div class="uxp-mode-window theme-mode-window"><div id="theme-mode-host" class="uxp-mode-host" aria-label="Appearance mode switch"></div></div><button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch color theme"><span class="theme-toggle-track"><span class="theme-toggle-knob"></span></span><span class="theme-toggle-text">Light mode</span></button><div class="simulation-logo" aria-label="Pendulum simulation logo"><div id="logo-effect" class="logo-effect-host"></div><span>PENDULUM LAB</span></div></div>
     </div>
   </header>
   <nav class="page-nav" aria-label="Jump to section">
@@ -33,11 +33,11 @@
       </label>
       <div class="experiment-layout">
         <div class="input-stack">
-          <div class="control-field"><div class="control-top"><label for="L">Length L (m)</label><input type="number" id="L" value="1.0" min="0.1" max="5" step="0.05"></div><input type="range" id="L-range" data-target="L" min="0.1" max="5" step="0.05" value="1.0"></div>
-          <div class="control-field"><div class="control-top"><label for="g">Gravity (× Earth g)</label><input type="number" id="g" value="1.0" min="0.1" max="3" step="0.01"></div><input type="range" id="g-range" data-target="g" min="0.1" max="3" step="0.01" value="1.0"></div>
-          <div class="control-field angle-control"><div class="control-top"><label for="th">Starting angle θ₀ (°)</label><input type="number" id="th" value="20" min="1" max="90" step="1"></div><input type="range" id="th-range" data-target="th" min="1" max="90" step="1" value="20"><p class="field-help">Measured from the downward vertical; positive is counter-clockwise. Release starts from rest.</p></div>
-          <div class="control-field"><div class="control-top"><label for="b">Damping b (1/s)</label><input type="number" id="b" value="0" min="0" max="70" step="0.01"></div><input type="range" id="b-range" data-target="b" min="0" max="70" step="0.01" value="0"><p class="field-help">Critical damping: b꜀ = 2√(g/L). ζ = b/b꜀.</p></div>
-          <div class="control-field"><div class="control-top"><label for="tend">Time to simulate (s)</label><input type="number" id="tend" value="20" min="5" max="60" step="1"></div><input type="range" id="tend-range" data-target="tend" min="5" max="60" step="1" value="20"></div>
+          <div class="control-field"><div class="control-top"><label for="L">Length L (m)</label><input type="number" id="L" value="1.0" min="0.1" max="5" step="0.05"></div><input type="range" id="L-range" data-target="L" min="0.1" max="5" step="0.05" value="1.0"><div class="uxp-slider-window"><div id="uxp-slider-L" class="uxp-slider-host" aria-label="L pixel slider"></div></div></div>
+          <div class="control-field"><div class="control-top"><label for="g">Gravity (× Earth g)</label><input type="number" id="g" value="1.0" min="0.1" max="3" step="0.01"></div><input type="range" id="g-range" data-target="g" min="0.1" max="3" step="0.01" value="1.0"><div class="uxp-slider-window"><div id="uxp-slider-g" class="uxp-slider-host" aria-label="g pixel slider"></div></div></div>
+          <div class="control-field angle-control"><div class="control-top"><label for="th">Starting angle θ₀ (°)</label><input type="number" id="th" value="20" min="1" max="90" step="1"></div><input type="range" id="th-range" data-target="th" min="1" max="90" step="1" value="20"><div class="uxp-slider-window"><div id="uxp-slider-th" class="uxp-slider-host" aria-label="th pixel slider"></div></div><p class="field-help">Measured from the downward vertical; positive is counter-clockwise. Release starts from rest.</p></div>
+          <div class="control-field"><div class="control-top"><label for="b">Damping b (1/s)</label><input type="number" id="b" value="0" min="0" max="70" step="0.01"></div><input type="range" id="b-range" data-target="b" min="0" max="70" step="0.01" value="0"><div class="uxp-slider-window"><div id="uxp-slider-b" class="uxp-slider-host" aria-label="b pixel slider"></div></div><p class="field-help">Critical damping: b꜀ = 2√(g/L). ζ = b/b꜀.</p></div>
+          <div class="control-field"><div class="control-top"><label for="tend">Time to simulate (s)</label><input type="number" id="tend" value="20" min="5" max="60" step="1"></div><input type="range" id="tend-range" data-target="tend" min="5" max="60" step="1" value="20"><div class="uxp-slider-window"><div id="uxp-slider-tend" class="uxp-slider-host" aria-label="tend pixel slider"></div></div></div>
         </div>
         <div class="initial-preview-panel">
           <div class="preview-title"><span class="section-kicker">ESSENTIAL</span><h3>Initial pendulum state <span>(t = 0)</span></h3></div>
@@ -45,7 +45,7 @@
           <div class="table-wrap preview-table" id="initial-parameters"></div>
         </div>
       </div>
-      <button class="simulate-button" id="simulate-btn" type="button">Simulate</button>
+      <div class="uxp-ship-window"><div id="uxp-ship-host" class="uxp-ship-host" aria-label="Run simulation"></div></div><button class="simulate-button" id="simulate-btn" type="button">Simulate</button>
       <p class="hint experiment-hint">Adjust the parameters, then press Simulate to generate the pendulum state, summary, plots and accuracy checks.</p>
     </section>
 
@@ -57,7 +57,7 @@
 
     <section class="analysis-workspace card" id="analysis" hidden>
       <div class="analysis-title"><span class="section-kicker">ANALYSIS WORKBENCH</span><h2>Explore the results</h2><p class="section-brief">The same five analysis tabs as the original PhysSim layout.</p></div>
-      <div class="analysis-tabs" role="tablist" aria-label="Pendulum analysis">
+      <div class="uxp-mode-window analysis-mode-window"><div id="analysis-mode-host" class="uxp-mode-host" aria-label="Explore results sections"></div></div><div class="analysis-tabs" role="tablist" aria-label="Pendulum analysis">
         <button class="analysis-tab active" role="tab" aria-selected="true" data-panel="tab-moments">🔴 Four-Moment Snapshots</button>
         <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-energy">🟠 Angle &amp; Energy</button>
         <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-period">🟣 Period vs Amplitude</button>
