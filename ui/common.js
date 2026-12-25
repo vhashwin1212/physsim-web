@@ -62,7 +62,7 @@
     const [{ mount }, config] = await Promise.all([loadUxPilotModule(), loadUxPilotSettings("slider")]);
     config.settings = {
       ...config.settings, component: "slider", min: 0, max: intervals,
-      ticks: 41, value: current, label: PIXEL_LABELS[id] || id,
+      ticks: 65, value: current, label: PIXEL_LABELS[id] || id,
       theme: document.documentElement.dataset.theme || "dark",
       colours: "custom", colour1: "#38BDF8", colour2: "#10B981", colour3: "#F59E0B"
     };
