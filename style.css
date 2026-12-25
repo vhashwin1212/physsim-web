@@ -576,3 +576,7 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
   .uxp-mode-host,.uxp-slider-host{top:-72px}
   .uxp-ship-host{top:-171px}
 }
+
+/* The numeric fields show physical values; hide the component's mapped index readout. */
+.uxp-slider-host .dui-slider-value{display:none!important}
+.uxp-slider-host .dui-slider{justify-content:center}
