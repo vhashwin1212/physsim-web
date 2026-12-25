@@ -15,10 +15,17 @@
   }
 
   function updateInitialPreview() {
-    const { L, th0Deg } = readInputs();
+    const { L, g, th0Deg, b, tEnd } = readInputs();
     if (!(Number.isFinite(L) && L > 0 && Number.isFinite(th0Deg))) return;
     const th0 = th0Deg * Math.PI / 180;
     C.drawPendulum("pendulum-initial", L, th0, 0, `θ₀ = ${th0Deg.toFixed(1)}°`);
+    C.renderTable("initial-parameters", ["Input parameter", "Value"], [
+      ["String length L", `${L.toFixed(2)} m`],
+      ["Release angle θ₀", `${th0Deg.toFixed(1)}°`],
+      ["Gravity", Number.isFinite(g) ? `${(g / P.G_EARTH).toFixed(2)} × gEarth (${g.toFixed(2)} m/s²)` : "—"],
+      ["Damping b", Number.isFinite(b) ? `${b.toFixed(2)} 1/s` : "—"],
+      ["Duration", Number.isFinite(tEnd) ? `${tEnd.toFixed(1)} s` : "—"],
+    ]);
   }
 
 
@@ -142,7 +149,7 @@
         </div>
         <div class="carousel-divider"><span>TRAJECTORY OVERVIEW</span><small>Choose a representative point; the live state above follows the exact selected time.</small></div>
         <div class="uxp-carousel-host" id="uxp-carousel-host" aria-label="Three-dimensional pendulum trajectory carousel"></div>
-        <div class="time-controls"><label class="time-slider-label" for="time-index">SELECT TIME (s) <input id="time-index" type="range" min="0" max="1" step="0.001" value="0"></label><input id="time-exact" type="number" min="0" step="0.001" value="0" aria-label="Exact time in seconds"><button type="button" id="time-play" class="time-play">▶ Play</button></div>
+        <div class="time-controls"><label class="time-slider-label" for="time-index">SELECT TIME (s) <input id="time-index" type="range" min="0" max="1" step="0.001" value="0"><div class="uxp-slider-window time-uxp-slider-window"><div id="uxp-carousel-slider" class="uxp-slider-host" aria-label="Time pixel slider"></div></div></label><input id="time-exact" type="number" min="0" step="0.001" value="0" aria-label="Exact time in seconds"><button type="button" id="time-play" class="time-play">▶ Play</button></div>
         <p class="time-caption" id="time-caption" aria-live="polite">Initial release · zero angular velocity</p>`;
       panel.insertBefore(root, panel.firstChild);
     }
@@ -150,12 +157,41 @@
     const samples = Array.from({ length: 16 }, (_, n) => Math.round(n * (t.length - 1) / 15));
     const assetsPromise = Promise.all(samples.map(async (i) => ({ slot: "pictures", use: "image", data: await pendulumSnapshot(theta[i], t[i], L * omega[i]) })));
     const labels = samples.map((i) => t[i].toFixed(2) + " s");
+    const maxTime = t[t.length - 1];
     slider.min = "0";
-    slider.max = String(t[t.length - 1]);
+    slider.max = String(maxTime);
     slider.step = "0.001";
     slider.value = "0";
     exact.min = "0";
-    exact.max = String(t[t.length - 1]);
+    exact.max = String(maxTime);
+    const timeUxpHost = $("uxp-carousel-slider");
+    if (timeUxpHost && !timeUxpHost.dataset.timeSliderMounted) {
+      timeUxpHost.dataset.timeSliderMounted = "pending";
+      Promise.all([
+        import(new URL("uxpilot/controls/effect.js", document.baseURI).href),
+        fetch(new URL("uxpilot/controls/slider.json", document.baseURI)).then((r) => r.json())
+      ]).then(async ([{ mount }, config]) => {
+        const intervals = 100;
+        config.settings = {
+          ...config.settings, component: "slider", min: 0, max: intervals,
+          ticks: 65, value: 0, label: "Select time",
+          theme: document.documentElement.dataset.theme || "dark",
+          colours: "custom", colour1: "#38BDF8", colour2: "#10B981", colour3: "#F59E0B"
+        };
+        await mount(timeUxpHost, config);
+        timeUxpHost.addEventListener("uxp-effect:slider", (event) => {
+          const idx = Math.max(0, Math.min(intervals, Number(event.detail?.value) || 0));
+          const maxT = Number(slider.max) || maxTime;
+          select((idx / intervals) * maxT);
+        });
+        timeUxpHost.closest(".uxp-slider-window")?.classList.add("uxp-mounted");
+        slider.style.display = "none";
+        timeUxpHost.dataset.timeSliderMounted = "true";
+      }).catch((err) => {
+        console.warn("Carousel UX Pilot slider could not mount; using native range:", err);
+        timeUxpHost.dataset.timeSliderMounted = "failed";
+      });
+    }
     exact.step = "0.001";
     let current = 0, carouselAssets = [], carouselSettings = null, pendingCarouselState = null, carouselUpdating = false;
     function select(time) {
