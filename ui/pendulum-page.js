@@ -287,6 +287,14 @@
 
   let shipMount = null;
   let analysisModeMount = null;
+  window.addEventListener("physim:themechange", (event) => {
+    const theme = event.detail?.theme;
+    [shipMount, analysisModeMount].forEach((mount) => {
+      if (mount && theme) mount.update({ settings: { theme } }).catch((error) => {
+        console.warn("UX Pilot component theme refresh failed:", error);
+      });
+    });
+  });
   async function mountUxPilotShip() {
     const host = $("uxp-ship-host");
     const fallback = $("simulate-btn");
