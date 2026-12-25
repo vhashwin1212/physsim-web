@@ -1,0 +1,22 @@
+{
+  "settings": {
+    "colour1": "#38BDF8",
+    "colour2": "#10B981",
+    "colour3": "#F59E0B",
+    "colours": "custom",
+    "component": "ship",
+    "diffusion": 0,
+    "falloff": 1,
+    "pattern": "bayer",
+    "pixel": "3",
+    "theme": "dark",
+    "type": "normal",
+    "variant": "boarding"
+  },
+  "previewId": "canvas",
+  "playback": {
+    "playing": false,
+    "timeSeconds": 0
+  },
+  "assets": []
+}
