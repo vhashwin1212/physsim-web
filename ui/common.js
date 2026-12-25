@@ -254,7 +254,45 @@
     ids.forEach((id) => $(id).addEventListener("input", fn));
   }
 
+  function positionPillThumb(trackId, thumbId) {
+    const track = $(trackId);
+    const thumb = $(thumbId);
+    if (!track || !thumb) return;
+    const active = track.querySelector(".uxp-pill-btn.active");
+    if (!active || active.offsetWidth === 0) return;
+    thumb.style.width = active.offsetWidth + "px";
+    thumb.style.transform = `translateX(${active.offsetLeft - 4}px)`;
+  }
+
+  function syncThemeSwitch(theme) {
+    const track = $("theme-switch");
+    if (!track) return;
+    track.querySelectorAll(".uxp-pill-btn").forEach((btn) => {
+      const active = btn.dataset.themeVal === theme;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-checked", String(active));
+    });
+    positionPillThumb("theme-switch", "theme-thumb");
+  }
+
+  function initThemeSwitch() {
+    const track = $("theme-switch");
+    if (!track) return;
+    track.querySelectorAll(".uxp-pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(btn.dataset.themeVal === "light" ? "light" : "dark");
+      });
+    });
+    window.addEventListener("physim:themechange", (event) => {
+      syncThemeSwitch(event.detail?.theme || document.documentElement.dataset.theme || "dark");
+    });
+    window.addEventListener("resize", () => positionPillThumb("theme-switch", "theme-thumb"));
+    syncThemeSwitch(document.documentElement.dataset.theme || "dark");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initThemeSwitch);
+  else initThemeSwitch();
+
   window.Common = {
-    COLORS, $, num, plotLayout, drawPendulum, renderCards, renderTable, onInputs, applyTheme,
+    COLORS, $, num, plotLayout, drawPendulum, renderCards, renderTable, onInputs, applyTheme, positionPillThumb,
   };
 })();

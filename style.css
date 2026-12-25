@@ -584,3 +584,117 @@ input[type="range"]::-webkit-slider-thumb { margin-top:-5px; }
 /* The numeric fields show physical values; hide the component's mapped index readout. */
 .uxp-slider-host .dui-slider-value{display:none!important}
 .uxp-slider-host .dui-slider{justify-content:center}
+
+/* ── Approved UX Pilot-inspired segmented pill switches (no blue dots) ── */
+.uxp-pill-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface-alt, #0B1222) 92%, #000);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.22);
+  isolation: isolate;
+  overflow: hidden;
+}
+[data-theme="light"] .uxp-pill-track {
+  background: #E8F0F8;
+  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+.uxp-pill-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  border-radius: 10px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--primary, #38BDF8) 26%, var(--surface, #16243E)),
+    color-mix(in srgb, #10B981 14%, var(--surface, #16243E))
+  );
+  border: 1px solid color-mix(in srgb, var(--primary, #38BDF8) 55%, var(--border));
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--primary, #38BDF8) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+[data-theme="light"] .uxp-pill-thumb {
+  background: linear-gradient(135deg, #FFFFFF, #EDF6FC);
+  box-shadow: 0 2px 10px rgba(2, 132, 199, 0.16), inset 0 1px 0 #FFFFFF;
+}
+.uxp-pill-btn {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--muted);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.8rem;
+  line-height: 1;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: color 0.18s ease;
+  transform: none !important;
+}
+.uxp-pill-btn::before { display: none !important; }
+.uxp-pill-btn:hover,
+.uxp-pill-btn.active {
+  color: var(--text) !important;
+}
+.theme-pill-track {
+  border-radius: 999px;
+}
+.theme-pill-track .uxp-pill-thumb,
+.theme-pill-track .uxp-pill-btn {
+  border-radius: 999px;
+}
+.theme-pill-track .uxp-pill-btn {
+  padding: 8px 14px;
+  font-size: 0.78rem;
+}
+.tabs-pill-track {
+  display: flex;
+  width: calc(100% - 28px);
+  margin: 0 14px 12px;
+  padding: 4px !important;
+  border-bottom: 1px solid var(--border) !important;
+  overflow-x: auto;
+}
+.tabs-pill-track .uxp-pill-btn {
+  flex: 1 0 auto;
+  padding: 12px 14px;
+}
+.uxp-tab-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  box-shadow: 0 0 8px currentColor;
+}
+@media (max-width: 720px) {
+  .tabs-pill-track {
+    width: calc(100% - 20px);
+    margin: 0 10px 10px;
+  }
+  .tabs-pill-track .uxp-pill-btn {
+    padding: 10px 11px;
+    font-size: 0.74rem;
+  }
+}

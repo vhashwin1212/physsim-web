@@ -468,6 +468,7 @@
       errPeriod !== null && errPeriod < 1 ? "PASS" : (errPeriod === null ? "n/a" : "REVIEW")]);
     C.renderTable("checks", ["Check", "Error", "Verdict"], rows);
     renderTimeExplorer(t, theta, omega, L, g, b);
+    window.requestAnimationFrame(() => C.positionPillThumb && C.positionPillThumb("analysis-tabs", "analysis-thumb"));
   }
 
   // Keep the initial-state preview live while hiding stale simulation results.
@@ -508,6 +509,7 @@
     const panel = document.getElementById(panelId);
     ids.forEach((id) => { const node = document.getElementById(id); if (node && panel) panel.appendChild(node); });
   });
+  const syncAnalysisThumb = () => C.positionPillThumb && C.positionPillThumb("analysis-tabs", "analysis-thumb");
   document.querySelectorAll(".analysis-tab").forEach((tab) => tab.addEventListener("click", () => {
     document.querySelectorAll(".analysis-tab").forEach((item) => {
       const active = item === tab;
@@ -522,7 +524,10 @@
         if (plot.data) Plotly.Plots.resize(plot);
       });
     });
+    syncAnalysisThumb();
   }));
+  window.addEventListener("resize", syncAnalysisThumb);
+  window.requestAnimationFrame(syncAnalysisThumb);
   document.querySelectorAll("details").forEach((section) => section.addEventListener("toggle", () => {
     if (section.open && window.Plotly) section.querySelectorAll(".plot").forEach((plot) => { if (plot.data) Plotly.Plots.resize(plot); });
   }));

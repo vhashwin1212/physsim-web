@@ -17,7 +17,7 @@
         <p class="sub">Explore nonlinear oscillations, viscous damping, energy exchange, and the dependence of period on starting angle.</p>
         <div class="page-meta"><span class="badge">Mechanics</span><span class="badge warm">Beginner</span><span class="badge">RK4 numerical model</span></div>
       </div>
-      <div class="theme-control"><span class="theme-label">APPEARANCE</span><div class="uxp-mode-window theme-mode-window"><div id="theme-mode-host" class="uxp-mode-host" aria-label="Appearance mode switch"></div></div><button class="theme-toggle" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch color theme"><span class="theme-toggle-track"><span class="theme-toggle-knob"></span></span><span class="theme-toggle-text">Light mode</span></button><div class="simulation-logo" aria-label="Pendulum simulation logo"><div id="logo-effect" class="logo-effect-host"></div><span>PENDULUM LAB</span></div></div>
+      <div class="theme-control"><span class="theme-label">APPEARANCE</span><div class="uxp-pill-track theme-pill-track" id="theme-switch" role="radiogroup" aria-label="Appearance"><div class="uxp-pill-thumb" id="theme-thumb" aria-hidden="true"></div><button class="uxp-pill-btn active" type="button" role="radio" aria-checked="true" data-theme-val="dark">🌙 Dark</button><button class="uxp-pill-btn" type="button" role="radio" aria-checked="false" data-theme-val="light">☀️ Light</button></div><div class="simulation-logo" aria-label="Pendulum simulation logo"><div id="logo-effect" class="logo-effect-host"></div><span>PENDULUM LAB</span></div></div>
     </div>
   </header>
   <nav class="page-nav" aria-label="Jump to section">
@@ -57,12 +57,13 @@
 
     <section class="analysis-workspace card" id="analysis" hidden>
       <div class="analysis-title"><span class="section-kicker">ANALYSIS WORKBENCH</span><h2>Explore the results</h2><p class="section-brief">The same five analysis tabs as the original PhysSim layout.</p></div>
-      <div class="analysis-tabs" role="tablist" aria-label="Pendulum analysis">
-        <button class="analysis-tab active" role="tab" aria-selected="true" data-panel="tab-moments">🔴 Four-Moment Snapshots</button>
-        <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-energy">🟠 Angle &amp; Energy</button>
-        <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-period">🟣 Period vs Amplitude</button>
-        <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-checks">🔵 Conservation Checks</button>
-        <button class="analysis-tab" role="tab" aria-selected="false" data-panel="tab-equations">⚪ Derivations &amp; Equations</button>
+      <div class="analysis-tabs uxp-pill-track tabs-pill-track" id="analysis-tabs" role="tablist" aria-label="Pendulum analysis">
+        <div class="uxp-pill-thumb" id="analysis-thumb" aria-hidden="true"></div>
+        <button class="analysis-tab uxp-pill-btn active" role="tab" aria-selected="true" data-panel="tab-moments"><span class="uxp-tab-dot" style="background:#FF4D6D;color:#FF4D6D"></span>Four-Moment Snapshots</button>
+        <button class="analysis-tab uxp-pill-btn" role="tab" aria-selected="false" data-panel="tab-energy"><span class="uxp-tab-dot" style="background:#F59E0B;color:#F59E0B"></span>Angle &amp; Energy</button>
+        <button class="analysis-tab uxp-pill-btn" role="tab" aria-selected="false" data-panel="tab-period"><span class="uxp-tab-dot" style="background:#B69CFF;color:#B69CFF"></span>Period vs Amplitude</button>
+        <button class="analysis-tab uxp-pill-btn" role="tab" aria-selected="false" data-panel="tab-checks"><span class="uxp-tab-dot" style="background:#38BDF8;color:#38BDF8"></span>Conservation Checks</button>
+        <button class="analysis-tab uxp-pill-btn" role="tab" aria-selected="false" data-panel="tab-equations"><span class="uxp-tab-dot" style="background:#CBD5E1;color:#CBD5E1"></span>Derivations &amp; Equations</button>
       </div>
       <div class="analysis-panel active" id="tab-moments" role="tabpanel"></div>
       <div class="analysis-panel" id="tab-energy" role="tabpanel" hidden></div>
